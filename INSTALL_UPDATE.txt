@@ -1,0 +1,5 @@
+Full SIA website with 60 report pages, login, signup, dashboard, profile, and shared sia-header.js.
+Upload all extracted files to GitHub repository root. Replace existing files. Delete old unused casefiles.html.
+Run SIA_AUTO_LEVEL1.sql in Supabase SQL Editor to assign new agents Recruit/Level 1.
+The shared header is now loaded by all regular pages; update only sia-header.js to change navigation.
+GitHub Pages HTML reports remain publicly retrievable, even with client-side login redirects.
