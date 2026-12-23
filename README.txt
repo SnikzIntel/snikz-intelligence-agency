@@ -1,7 +1,4 @@
-SNIKZ INTELLIGENCE AGENCY MULTI-PAGE SITE
-
-Upload ALL files in this ZIP together to Cloudflare Pages. The homepage is index.html.
-
-Includes 5 main pages, 60 individual report pages, CSS, JS and embedded logo asset.
-60 reports = 10 previous cases + 50 new cases (20 linked to LNX Industries).
-All agency/SCP incidents are fictional. Contact page has a placeholder to edit.
+SIA full website: 60 fictional reports, login and signup.
+Upload extracted files to GitHub Pages root. Enable Supabase email signups, Turnstile and email redirect URLs.
+Visitors are redirected to login before the site renders. No custom case file editor is included.
+IMPORTANT: GitHub Pages still serves static HTML publicly. The login redirect is a browser-level gate, not true protection of report files.
