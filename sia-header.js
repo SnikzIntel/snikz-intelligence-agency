@@ -6,7 +6,9 @@ const pages = [
   ["reports.html", "Reports"],
   ["lnx.html", "LNX Partnership"],
   ["dashboard.html", "Dashboard"],
-  ["profile.html", "My Profile"]
+  ["profile.html", "My Profile"],
+  ["training.html", "Training"],
+  ["admin.html", "Admin"]
 ];
 const css = document.createElement("style");
 css.textContent = `#sia-header{background:#102238;color:#f3faff;border-bottom:1px solid #426077;font:15px system-ui}#sia-header nav{max-width:1120px;margin:auto;padding:14px 22px;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}#sia-header a{color:inherit;text-decoration:none}#sia-header a:hover{color:#83f2dc}#sia-header .links{display:flex;gap:16px;flex-wrap:wrap}#sia-header .brand{font-weight:850}`;
