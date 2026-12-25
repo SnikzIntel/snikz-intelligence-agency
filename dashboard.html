@@ -1,1 +1,781 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard | SIA</title><link rel="icon" type="image/png" href="favicon.png?v=7"><style>*,*:before,*:after{box-sizing:border-box}body{margin:0;background:#081321;color:#eff8ff;font:16px/1.55 system-ui}main{max-width:1050px;margin:auto;padding:35px 20px}.panel{background:#14273b;border:1px solid #426077;border-radius:16px;padding:22px;margin:20px 0}a{color:#83f2dc}input,select,textarea{display:block;width:100%;padding:12px;margin:8px 0 18px;background:#091726;border:1px solid #708ca0;border-radius:8px;color:white}button{background:#83f2dc;color:#07232a;border:0;border-radius:9px;padding:12px 18px;font-weight:700;cursor:pointer}button:disabled{opacity:.6}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:15px}.sia-logo{width:48px;height:48px;object-fit:contain;aspect-ratio:1;flex-shrink:0}#sia-nav{display:flex;flex-wrap:wrap;gap:15px;align-items:center;padding:12px 22px;background:#14273b;border-bottom:1px solid #426077}#sia-nav a{white-space:nowrap}#sia-nav img{width:48px;height:48px;object-fit:contain}label{display:block}#status{color:#ffd2ac}</style><script type="module" src="sia-header.js"></script></head><body><main><h1>Dashboard</h1><div class="panel"><p id="email"></p><p id="details">Loading...</p><button id="logout">Sign out</button></div></main><script type="module">import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';const sb=createClient('https://xoxfzevmtfaqiwfmwfhr.supabase.co','sb_publishable_4BNx9QH-ux-czASkKtSADw_b3nEQDHQ');const {data:{user}}=await sb.auth.getUser();if(!user){location.replace('login.html')}else{const {data,error}=await sb.from('staff_profiles').select('agent_name,rank,clearance,is_admin').eq('user_id',user.id).maybeSingle();document.getElementById('details').textContent=error?error.message:data?`${data.agent_name} | ${data.rank} | Level ${data.clearance} | ${data.is_admin?'Administrator':'Agent'}`:'Staff profile missing';document.getElementById('email').textContent=user.email;}document.getElementById('logout').onclick=async()=>{await sb.auth.signOut();location.href='login.html'};</script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>SIA | Agent Command Dashboard</title>
+
+    <link
+        rel="icon"
+        type="image/png"
+        href="favicon.png?v=12"
+    >
+
+    <script type="module" src="sia-header.js"></script>
+
+    <style>
+        :root {
+            --bg: #071321;
+            --surface: #11273c;
+            --surface2: #172f46;
+            --border: #35556d;
+            --cyan: #83f2dc;
+            --text: #f0f8ff;
+            --muted: #aac0d0;
+            --green: #83f5b1;
+            --gold: #ffd58a;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background:
+                radial-gradient(
+                    circle at 85% 5%,
+                    #13464b,
+                    transparent 35%
+                ),
+                var(--bg);
+
+            color: var(--text);
+            font: 16px/1.6 system-ui, Arial, sans-serif;
+            min-height: 100vh;
+        }
+
+        main {
+            max-width: 1350px;
+            margin: auto;
+            padding: 45px 24px 90px;
+        }
+
+        .eyebrow {
+            color: var(--cyan);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 3px;
+        }
+
+        h1 {
+            font-size: clamp(35px, 5vw, 60px);
+            margin: 12px 0;
+            line-height: 1.15;
+        }
+
+        h2 {
+            margin-top: 0;
+        }
+
+        p {
+            color: var(--muted);
+        }
+
+        .welcome {
+            background:
+                linear-gradient(
+                    120deg,
+                    #163b4a,
+                    #0d2034
+                );
+
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 40px;
+            margin-bottom: 25px;
+        }
+
+        .welcome p {
+            max-width: 700px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 13px;
+            border-radius: 8px;
+            background: #174b40;
+            color: var(--green);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 27px;
+            min-width: 0;
+        }
+
+        .agent-card {
+            background:
+                linear-gradient(
+                    145deg,
+                    #173e4b,
+                    #0b1c30
+                );
+            border-color: #4a8a8a;
+        }
+
+        .card-label {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 750;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .card-value {
+            display: block;
+            margin-top: 12px;
+            font-size: 24px;
+            font-weight: 800;
+            overflow-wrap: anywhere;
+        }
+
+        .agent-name {
+            color: var(--cyan);
+            font-size: 30px;
+        }
+
+        .agent-id {
+            font-family: monospace;
+            font-size: 13px;
+            color: var(--muted);
+            overflow-wrap: anywhere;
+        }
+
+        .clearance {
+            font-size: 42px;
+            color: var(--cyan);
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 11px;
+            border-radius: 20px;
+            background: #061524;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 20%;
+            background:
+                linear-gradient(
+                    90deg,
+                    #3b9f9b,
+                    #83f2dc
+                );
+            border-radius: 20px;
+            transition: width 0.5s;
+        }
+
+        .quick-links {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(230px, 1fr));
+            gap: 16px;
+            margin-top: 25px;
+        }
+
+        .quick-link {
+            display: block;
+            padding: 25px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            color: white;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+        .quick-link:hover {
+            transform: translateY(-4px);
+            border-color: var(--cyan);
+            background: var(--surface2);
+        }
+
+        .quick-link strong {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 18px;
+        }
+
+        .quick-link span {
+            color: var(--cyan);
+            font-size: 13px;
+        }
+
+        .section-title {
+            margin: 45px 0 20px;
+        }
+
+        button {
+            padding: 13px 20px;
+            border: none;
+            border-radius: 10px;
+            background: var(--cyan);
+            color: #062326;
+            font: inherit;
+            font-weight: 750;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #a6fff0;
+        }
+
+        .danger {
+            background: #733343;
+            color: white;
+        }
+
+        .danger:hover {
+            background: #954458;
+        }
+
+        .loading {
+            padding: 30px;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        @media (max-width: 600px) {
+            main {
+                padding: 20px 15px 60px;
+            }
+
+            .welcome {
+                padding: 27px;
+            }
+
+            .panel {
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main>
+
+    <section class="welcome">
+
+        <div class="eyebrow">
+            SIA PERSONNEL NETWORK
+        </div>
+
+        <h1 id="welcomeTitle">
+            Loading Agent Dashboard...
+        </h1>
+
+        <p>
+            Your personal intelligence command interface.
+            Access your personnel record, training progression,
+            assigned division and agency resources.
+        </p>
+
+        <span class="status-badge">
+            ● SECURE SESSION
+        </span>
+
+    </section>
+
+    <p
+        id="status"
+        class="loading"
+        role="status"
+        aria-live="polite">
+        Authenticating agent...
+    </p>
+
+    <div id="dashboardContent" hidden>
+
+        <section class="dashboard-grid">
+
+            <!-- AGENT ID -->
+
+            <div class="panel agent-card">
+
+                <div class="card-label">
+                    OFFICIAL AGENT IDENTIFICATION
+                </div>
+
+                <span
+                    id="agentName"
+                    class="card-value agent-name">
+                </span>
+
+                <p id="agentEmail"></p>
+
+                <div class="card-label">
+                    AGENT IDENTIFIER
+                </div>
+
+                <p
+                    id="agentId"
+                    class="agent-id">
+                </p>
+
+                <span
+                    id="agentRole"
+                    class="status-badge">
+                </span>
+
+            </div>
+
+
+            <!-- RANK -->
+
+            <div class="panel">
+
+                <div class="card-label">
+                    CURRENT RANK
+                </div>
+
+                <span
+                    id="agentRank"
+                    class="card-value">
+                </span>
+
+                <p>
+                    Your current appointment
+                    within the Snikz Intelligence Agency.
+                </p>
+
+            </div>
+
+
+            <!-- CLEARANCE -->
+
+            <div class="panel">
+
+                <div class="card-label">
+                    SECURITY CLEARANCE
+                </div>
+
+                <span
+                    id="agentClearance"
+                    class="card-value clearance">
+                </span>
+
+                <p>
+                    Clearance is assigned through
+                    training or administrator approval.
+                </p>
+
+            </div>
+
+
+            <!-- DIVISION -->
+
+            <div class="panel">
+
+                <div class="card-label">
+                    ASSIGNED DIVISION
+                </div>
+
+                <span
+                    id="agentDivision"
+                    class="card-value">
+                    Checking...
+                </span>
+
+                <p>
+                    Your current SIA division assignment.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- TRAINING PROGRESS -->
+
+        <div class="section-title">
+            <h2>🎓 Training Progression</h2>
+        </div>
+
+        <section class="panel">
+
+            <div class="card-label">
+                CLEARANCE PROGRESSION
+            </div>
+
+            <span
+                id="trainingLevel"
+                class="card-value">
+            </span>
+
+            <div class="progress-track">
+
+                <div
+                    id="progressFill"
+                    class="progress-fill">
+                </div>
+
+            </div>
+
+            <p id="trainingMessage"></p>
+
+            <a href="training.html">
+                <button type="button">
+                    Open Training Academy →
+                </button>
+            </a>
+
+        </section>
+
+
+        <!-- QUICK ACCESS -->
+
+        <div class="section-title">
+            <h2>🖥️ Agency Systems</h2>
+        </div>
+
+        <section class="quick-links">
+
+            <a
+                href="reports.html"
+                class="quick-link">
+
+                <strong>📁 Intelligence Archives</strong>
+
+                <span>
+                    Browse SIA case files →
+                </span>
+
+            </a>
+
+            <a
+                href="profile.html"
+                class="quick-link">
+
+                <strong>🪪 Agent Profile</strong>
+
+                <span>
+                    View personnel record →
+                </span>
+
+            </a>
+
+            <a
+                href="training.html"
+                class="quick-link">
+
+                <strong>🎓 Training Academy</strong>
+
+                <span>
+                    Continue progression →
+                </span>
+
+            </a>
+
+            <a
+                href="lnx.html"
+                class="quick-link">
+
+                <strong>☣️ LNX Industries</strong>
+
+                <span>
+                    View research partnership →
+                </span>
+
+            </a>
+
+            <a
+                href="admin.html"
+                class="quick-link"
+                id="adminLink"
+                hidden>
+
+                <strong>👑 Directorate Administration</strong>
+
+                <span>
+                    Manage agency operations →
+                </span>
+
+            </a>
+
+        </section>
+
+
+        <!-- SESSION -->
+
+        <div class="section-title">
+            <h2>🔐 Account Session</h2>
+        </div>
+
+        <section class="panel">
+
+            <p>
+                Signed in as:
+                <strong id="sessionEmail"></strong>
+            </p>
+
+            <p>
+                Local time:
+                <strong id="clock"></strong>
+            </p>
+
+            <button
+                id="logout"
+                class="danger"
+                type="button">
+                Sign Out
+            </button>
+
+        </section>
+
+    </div>
+
+</main>
+
+
+<script type="module">
+
+import { createClient } from
+"https://esm.sh/@supabase/supabase-js@2";
+
+const sb = createClient(
+    "https://xoxfzevmtfaqiwfmwfhr.supabase.co",
+    "sb_publishable_4BNx9QH-ux-czASkKtSADw_b3nEQDHQ"
+);
+
+const get = id => document.getElementById(id);
+
+const status = get("status");
+
+
+// ==========================================
+// LIVE CLOCK
+// ==========================================
+
+function updateClock() {
+
+    get("clock").textContent =
+        new Date().toLocaleTimeString();
+
+}
+
+updateClock();
+
+setInterval(updateClock, 1000);
+
+
+// ==========================================
+// LOAD DASHBOARD
+// ==========================================
+
+async function loadDashboard() {
+
+    try {
+
+        const {
+            data: { user },
+            error: authError
+        } = await sb.auth.getUser();
+
+        if (authError || !user) {
+
+            window.location.replace("login.html");
+            return;
+
+        }
+
+        const {
+            data: profile,
+            error: profileError
+        } = await sb
+            .from("staff_profiles")
+            .select(
+                "agent_name, rank, clearance, is_admin"
+            )
+            .eq("user_id", user.id)
+            .maybeSingle();
+
+        if (profileError || !profile) {
+
+            status.textContent =
+                profileError?.message ||
+                "Your staff profile hasn't been created yet.";
+
+            return;
+
+        }
+
+
+        // AGENT INFORMATION
+
+        get("welcomeTitle").textContent =
+            "Welcome back, " + profile.agent_name;
+
+        get("agentName").textContent =
+            profile.agent_name;
+
+        get("agentEmail").textContent =
+            user.email || "";
+
+        get("sessionEmail").textContent =
+            user.email || "";
+
+        get("agentId").textContent =
+            user.id;
+
+        get("agentRank").textContent =
+            profile.rank;
+
+        get("agentClearance").textContent =
+            "LEVEL " + profile.clearance;
+
+        get("agentRole").textContent =
+            profile.is_admin
+                ? "DIRECTORATE ADMINISTRATOR"
+                : "ACTIVE AGENT";
+
+        if (profile.is_admin) {
+
+            get("adminLink").hidden = false;
+
+        }
+
+
+        // TRAINING PROGRESSION
+
+        const level = Number(profile.clearance);
+
+        get("trainingLevel").textContent =
+            "Level " + level + " / 5";
+
+        get("progressFill").style.width =
+            (level / 5 * 100) + "%";
+
+        if (level === 1) {
+
+            get("trainingMessage").textContent =
+                "Complete Level 1 → 2 training to earn your next promotion.";
+
+        } else if (level === 2) {
+
+            get("trainingMessage").textContent =
+                "Level 3 training unlocks 48 hours after your Level 2 promotion.";
+
+        } else if (level === 3) {
+
+            get("trainingMessage").textContent =
+                "Maximum training clearance reached. Higher levels require administrator approval.";
+
+        } else {
+
+            get("trainingMessage").textContent =
+                "Your clearance has been assigned through the Directorate.";
+
+        }
+
+
+        // DIVISION ASSIGNMENT
+
+        const {
+            data: membership,
+            error: membershipError
+        } = await sb
+            .from("sia_division_members")
+            .select("division_id")
+            .eq("user_id", user.id)
+            .maybeSingle();
+
+        if (membershipError || !membership) {
+
+            get("agentDivision").textContent =
+                "Unassigned";
+
+        } else {
+
+            const {
+                data: division,
+                error: divisionError
+            } = await sb
+                .from("sia_divisions")
+                .select("name")
+                .eq("id", membership.division_id)
+                .maybeSingle();
+
+            get("agentDivision").textContent =
+                divisionError || !division
+                    ? "Unavailable"
+                    : division.name;
+
+        }
+
+
+        // SHOW DASHBOARD
+
+        status.hidden = true;
+
+        get("dashboardContent").hidden = false;
+
+    } catch (error) {
+
+        status.textContent =
+            "Unable to load dashboard: " + error.message;
+
+    }
+
+}
+
+
+// ==========================================
+// SIGN OUT
+// ==========================================
+
+get("logout").addEventListener(
+    "click",
+    async () => {
+
+        const { error } = await sb.auth.signOut();
+
+        if (error) {
+
+            status.hidden = false;
+            status.textContent = error.message;
+
+            return;
+
+        }
+
+        window.location.href = "login.html";
+
+    }
+);
+
+
+// INITIALISE
+
+loadDashboard();
+
+</script>
+
+</body>
+</html>
