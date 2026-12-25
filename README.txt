@@ -1,4 +1,1 @@
-SIA full website: 60 fictional reports, login and signup.
-Upload extracted files to GitHub Pages root. Enable Supabase email signups, Turnstile and email redirect URLs.
-Visitors are redirected to login before the site renders. No custom case file editor is included.
-IMPORTANT: GitHub Pages still serves static HTML publicly. The login redirect is a browser-level gate, not true protection of report files.
+Reconstructed SIA website bundle. Upload contents to GitHub Pages root. Existing 60 report narratives were not available in this session: report pages are labelled placeholders, not originals. Supabase database functions must already exist. GitHub Pages static reports remain publicly retrievable.
