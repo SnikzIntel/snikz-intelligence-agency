@@ -1,1 +1,876 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Headquarters | SIA</title><link rel="icon" type="image/png" href="favicon.png?v=7"><style>*,*:before,*:after{box-sizing:border-box}body{margin:0;background:#081321;color:#eff8ff;font:16px/1.55 system-ui}main{max-width:1050px;margin:auto;padding:35px 20px}.panel{background:#14273b;border:1px solid #426077;border-radius:16px;padding:22px;margin:20px 0}a{color:#83f2dc}input,select,textarea{display:block;width:100%;padding:12px;margin:8px 0 18px;background:#091726;border:1px solid #708ca0;border-radius:8px;color:white}button{background:#83f2dc;color:#07232a;border:0;border-radius:9px;padding:12px 18px;font-weight:700;cursor:pointer}button:disabled{opacity:.6}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:15px}.sia-logo{width:48px;height:48px;object-fit:contain;aspect-ratio:1;flex-shrink:0}#sia-nav{display:flex;flex-wrap:wrap;gap:15px;align-items:center;padding:12px 22px;background:#14273b;border-bottom:1px solid #426077}#sia-nav a{white-space:nowrap}#sia-nav img{width:48px;height:48px;object-fit:contain}label{display:block}#status{color:#ffd2ac}</style><script type="module" src="sia-header.js"></script></head><body><main><h1>Snikz Intelligence Agency</h1><p>Staff headquarters for the fictional SIA.</p><div class="grid"><div class="panel"><h2>Personnel</h2><a href="dashboard.html">Staff dashboard</a></div><div class="panel"><h2>Archive</h2><a href="reports.html">Intelligence reports</a></div><div class="panel"><h2>Academy</h2><a href="training.html">Training</a></div></div></main></body></html>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>SIA | Agency Headquarters</title>
+
+    <link
+        rel="icon"
+        type="image/png"
+        href="favicon.png?v=10"
+    >
+
+    <script type="module" src="sia-header.js"></script>
+
+    <style>
+        :root {
+            --bg: #06111f;
+            --surface: #102438;
+            --surface2: #152d43;
+            --border: #2c5066;
+            --cyan: #75f5e0;
+            --text: #edf8ff;
+            --muted: #a6bbcc;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+            font-family: system-ui, Arial, sans-serif;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* BACKGROUND EFFECTS */
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: -1;
+
+            background:
+                radial-gradient(
+                    circle at 80% 10%,
+                    #15555b55,
+                    transparent 35%
+                ),
+                radial-gradient(
+                    circle at 10% 80%,
+                    #143d6355,
+                    transparent 40%
+                );
+        }
+
+        .grid-background {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+
+            background-image:
+                linear-gradient(
+                    #75f5e008 1px,
+                    transparent 1px
+                ),
+                linear-gradient(
+                    90deg,
+                    #75f5e008 1px,
+                    transparent 1px
+                );
+
+            background-size: 45px 45px;
+        }
+
+        main {
+            max-width: 1350px;
+            margin: auto;
+            padding: 45px 24px 90px;
+        }
+
+        /* HERO */
+
+        .hero {
+            position: relative;
+            padding: 55px 45px;
+            border: 1px solid var(--border);
+            border-radius: 24px;
+
+            background:
+                linear-gradient(
+                    120deg,
+                    #102a3e,
+                    #0a1a2b
+                );
+
+            overflow: hidden;
+        }
+
+        .hero::after {
+            content: "";
+            position: absolute;
+            width: 380px;
+            height: 380px;
+            right: -140px;
+            top: -150px;
+
+            border-radius: 50%;
+            border: 2px solid #75f5e025;
+
+            box-shadow:
+                0 0 0 45px #75f5e009,
+                0 0 0 90px #75f5e006;
+
+            pointer-events: none;
+        }
+
+        .eyebrow {
+            color: var(--cyan);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 3px;
+        }
+
+        h1 {
+            font-size: clamp(35px, 5vw, 65px);
+            line-height: 1.1;
+            letter-spacing: -2px;
+            margin: 18px 0;
+            max-width: 850px;
+        }
+
+        .hero p {
+            color: var(--muted);
+            max-width: 650px;
+            font-size: 17px;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 13px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            padding: 14px 22px;
+
+            border-radius: 11px;
+            text-decoration: none;
+            font-weight: 750;
+            transition: 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--cyan);
+            color: #062326;
+        }
+
+        .btn-primary:hover {
+            background: #a4fff0;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            border: 1px solid #477187;
+            color: white;
+            background: #1b3b50;
+        }
+
+        .btn-secondary:hover {
+            background: #28566d;
+        }
+
+        /* STATUS BAR */
+
+        .status-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 25px 0 45px;
+        }
+
+        .status-item {
+            flex: 1;
+            min-width: 200px;
+
+            padding: 20px 23px;
+
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+        }
+
+        .status-label {
+            color: var(--muted);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .status-value {
+            display: block;
+            margin-top: 8px;
+            font-size: 21px;
+            font-weight: 800;
+        }
+
+        .online {
+            color: #83f5b1;
+        }
+
+        .dot {
+            display: inline-block;
+            width: 9px;
+            height: 9px;
+            background: #68ed9d;
+            border-radius: 50%;
+            margin-right: 8px;
+
+            box-shadow: 0 0 12px #68ed9d;
+
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            50% {
+                opacity: 0.45;
+                box-shadow: 0 0 3px #68ed9d;
+            }
+        }
+
+        /* SECTION HEADINGS */
+
+        .section-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin: 45px 0 20px;
+        }
+
+        .section-title h2 {
+            margin: 0;
+            font-size: 26px;
+        }
+
+        .section-title span {
+            color: var(--muted);
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        /* COMMAND CARDS */
+
+        .command-grid {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(260px, 1fr));
+            gap: 18px;
+        }
+
+        .command-card {
+            display: flex;
+            flex-direction: column;
+
+            min-height: 230px;
+            padding: 28px;
+
+            border: 1px solid var(--border);
+            border-radius: 18px;
+
+            background:
+                linear-gradient(
+                    145deg,
+                    var(--surface2),
+                    #0d1e30
+                );
+
+            color: white;
+            text-decoration: none;
+
+            transition:
+                transform 0.2s,
+                border-color 0.2s,
+                box-shadow 0.2s;
+        }
+
+        .command-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--cyan);
+
+            box-shadow:
+                0 15px 35px #0004;
+        }
+
+        .command-card:focus-visible {
+            outline: 3px solid var(--cyan);
+            outline-offset: 3px;
+        }
+
+        .card-icon {
+            font-size: 33px;
+            margin-bottom: 20px;
+        }
+
+        .command-card h3 {
+            margin: 0 0 10px;
+            font-size: 21px;
+        }
+
+        .command-card p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .card-link {
+            margin-top: auto;
+            padding-top: 20px;
+            color: var(--cyan);
+            font-weight: 800;
+            font-size: 13px;
+        }
+
+        /* BRIEFING */
+
+        .briefing {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 22px;
+            margin-top: 45px;
+        }
+
+        .briefing-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 30px;
+        }
+
+        .briefing-panel h2 {
+            margin-top: 0;
+        }
+
+        .briefing-panel p {
+            color: var(--muted);
+        }
+
+        .briefing-list {
+            padding-left: 20px;
+            color: var(--muted);
+        }
+
+        .briefing-list li {
+            margin: 12px 0;
+        }
+
+        .classification {
+            display: inline-block;
+            padding: 7px 12px;
+            margin-bottom: 15px;
+
+            border-radius: 7px;
+            background: #174b40;
+            color: #83f5cf;
+
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+        }
+
+        /* FOOTER */
+
+        footer {
+            margin-top: 70px;
+            padding-top: 25px;
+            border-top: 1px solid var(--border);
+
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        @media (max-width: 800px) {
+            .briefing {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            main {
+                padding: 20px 15px 60px;
+            }
+
+            .hero {
+                padding: 35px 23px;
+            }
+
+            .hero-actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .status-item {
+                min-width: 100%;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .dot {
+                animation: none;
+            }
+
+            .command-card,
+            .btn {
+                transition: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="grid-background"></div>
+
+<main>
+
+    <!-- HERO -->
+
+    <section class="hero">
+
+        <div class="eyebrow">
+            SNIKZ INTELLIGENCE AGENCY
+            // DIRECTORATE NETWORK
+        </div>
+
+        <h1 id="welcomeTitle">
+            Welcome to SIA Headquarters
+        </h1>
+
+        <p>
+            Your central command interface for intelligence
+            operations, personnel management, training,
+            investigations and agency coordination.
+        </p>
+
+        <div class="hero-actions">
+
+            <a
+                href="dashboard.html"
+                class="btn btn-primary">
+                🖥️ Open Staff Dashboard
+            </a>
+
+            <a
+                href="reports.html"
+                class="btn btn-secondary">
+                📁 Intelligence Archives
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- STATUS BAR -->
+
+    <section class="status-bar">
+
+        <div class="status-item">
+
+            <div class="status-label">
+                Authentication
+            </div>
+
+            <span
+                id="authStatus"
+                class="status-value">
+                Checking...
+            </span>
+
+        </div>
+
+        <div class="status-item">
+
+            <div class="status-label">
+                Agent Rank
+            </div>
+
+            <span
+                id="agentRank"
+                class="status-value">
+                Loading...
+            </span>
+
+        </div>
+
+        <div class="status-item">
+
+            <div class="status-label">
+                Security Clearance
+            </div>
+
+            <span
+                id="agentClearance"
+                class="status-value">
+                Loading...
+            </span>
+
+        </div>
+
+        <div class="status-item">
+
+            <div class="status-label">
+                Local Time
+            </div>
+
+            <span
+                id="clock"
+                class="status-value">
+                --:--:--
+            </span>
+
+        </div>
+
+    </section>
+
+
+    <!-- COMMAND CENTRE -->
+
+    <div class="section-title">
+
+        <h2>🖥️ Command Centre</h2>
+
+        <span>AGENCY SYSTEMS</span>
+
+    </div>
+
+    <section class="command-grid">
+
+        <a
+            href="dashboard.html"
+            class="command-card">
+
+            <div class="card-icon">🪪</div>
+
+            <h3>Staff Dashboard</h3>
+
+            <p>
+                View your agent identity, rank,
+                clearance level and personnel information.
+            </p>
+
+            <div class="card-link">
+                ACCESS DASHBOARD →
+            </div>
+
+        </a>
+
+        <a
+            href="reports.html"
+            class="command-card">
+
+            <div class="card-icon">📁</div>
+
+            <h3>Intelligence Archives</h3>
+
+            <p>
+                Browse SIA investigations,
+                intelligence records and fictional case files.
+            </p>
+
+            <div class="card-link">
+                OPEN ARCHIVES →
+            </div>
+
+        </a>
+
+        <a
+            href="training.html"
+            class="command-card">
+
+            <div class="card-icon">🎓</div>
+
+            <h3>Training Academy</h3>
+
+            <p>
+                Complete training assessments,
+                improve your skills and progress
+                through the agency ranks.
+            </p>
+
+            <div class="card-link">
+                BEGIN TRAINING →
+            </div>
+
+        </a>
+
+        <a
+            href="profile.html"
+            class="command-card">
+
+            <div class="card-icon">👤</div>
+
+            <h3>Agent Profile</h3>
+
+            <p>
+                View your personal agent record,
+                account information and assigned clearance.
+            </p>
+
+            <div class="card-link">
+                VIEW PROFILE →
+            </div>
+
+        </a>
+
+        <a
+            href="lnx.html"
+            class="command-card">
+
+            <div class="card-icon">☣️</div>
+
+            <h3>LNX Industries</h3>
+
+            <p>
+                Access information about SIA's
+                fictional anomalous research partnership.
+            </p>
+
+            <div class="card-link">
+                VIEW PARTNERSHIP →
+            </div>
+
+        </a>
+
+        <a
+            href="admin.html"
+            class="command-card"
+            id="adminCard"
+            hidden>
+
+            <div class="card-icon">👑</div>
+
+            <h3>Directorate Administration</h3>
+
+            <p>
+                Manage agents, ranks, clearance levels,
+                divisions and division leadership.
+            </p>
+
+            <div class="card-link">
+                OPEN ADMINISTRATION →
+            </div>
+
+        </a>
+
+    </section>
+
+
+    <!-- AGENCY BRIEFING -->
+
+    <section class="briefing">
+
+        <div class="briefing-panel">
+
+            <span class="classification">
+                INTERNAL BRIEFING
+            </span>
+
+            <h2>📢 Directorate Briefing</h2>
+
+            <p>
+                Welcome to the Snikz Intelligence Agency
+                headquarters network.
+            </p>
+
+            <ul class="briefing-list">
+
+                <li>
+                    All new agents begin with Level 1 clearance.
+                </li>
+
+                <li>
+                    Training can promote agents up to Level 3.
+                </li>
+
+                <li>
+                    Level 3 training unlocks 48 hours
+                    after completing Level 2 training.
+                </li>
+
+                <li>
+                    Level 4 and Level 5 appointments
+                    require administrator approval.
+                </li>
+
+                <li>
+                    Division leaders must have
+                    Level 4 or higher clearance.
+                </li>
+
+            </ul>
+
+        </div>
+
+        <div class="briefing-panel">
+
+            <span class="classification">
+                AGENCY STRUCTURE
+            </span>
+
+            <h2>🏛️ SIA Divisions</h2>
+
+            <p>
+                The agency operates through four
+                primary divisions:
+            </p>
+
+            <ul class="briefing-list">
+
+                <li>
+                    Intelligence & Investigations
+                </li>
+
+                <li>
+                    Cyber Intelligence
+                </li>
+
+                <li>
+                    Anomalous Research
+                </li>
+
+                <li>
+                    Security & Field Operations
+                </li>
+
+            </ul>
+
+        </div>
+
+    </section>
+
+
+    <footer>
+        SNIKZ INTELLIGENCE AGENCY
+        <br>
+        Fictional Agency Command Network
+    </footer>
+
+</main>
+
+
+<!-- SUPABASE CONNECTION -->
+
+<script type="module">
+
+import { createClient } from
+    "https://esm.sh/@supabase/supabase-js@2";
+
+const supabase = createClient(
+    "https://xoxfzevmtfaqiwfmwfhr.supabase.co",
+    "sb_publishable_4BNx9QH-ux-czASkKtSADw_b3nEQDHQ"
+);
+
+
+// ==========================================
+// LIVE CLOCK
+// ==========================================
+
+function updateClock() {
+
+    document.getElementById("clock").textContent =
+        new Date().toLocaleTimeString();
+
+}
+
+updateClock();
+
+setInterval(updateClock, 1000);
+
+
+// ==========================================
+// LOAD AGENT INFORMATION
+// ==========================================
+
+async function loadAgent() {
+
+    const {
+        data: { user },
+        error: authError
+    } = await supabase.auth.getUser();
+
+    if (authError || !user) {
+
+        document.getElementById("authStatus")
+            .textContent = "Not signed in";
+
+        document.getElementById("agentRank")
+            .textContent = "Unknown";
+
+        document.getElementById("agentClearance")
+            .textContent = "Unknown";
+
+        return;
+    }
+
+    document.getElementById("authStatus")
+        .innerHTML =
+            '<span class="dot"></span>Authenticated';
+
+    const { data, error } = await supabase
+        .from("staff_profiles")
+        .select(
+            "agent_name, rank, clearance, is_admin"
+        )
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+    if (error || !data) {
+
+        document.getElementById("agentRank")
+            .textContent = "Profile unavailable";
+
+        document.getElementById("agentClearance")
+            .textContent = "Not assigned";
+
+        return;
+    }
+
+    document.getElementById("welcomeTitle")
+        .textContent =
+            "Welcome back, " + data.agent_name;
+
+    document.getElementById("agentRank")
+        .textContent = data.rank;
+
+    document.getElementById("agentClearance")
+        .textContent = "Level " + data.clearance;
+
+    if (data.is_admin === true) {
+
+        document.getElementById("adminCard")
+            .hidden = false;
+
+    }
+
+}
+
+loadAgent();
+
+</script>
+
+</body>
+</html>
