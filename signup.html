@@ -1,1 +1,485 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Signup | SIA</title><link rel="icon" type="image/png" href="favicon.png?v=7"><style>*,*:before,*:after{box-sizing:border-box}body{margin:0;background:#081321;color:#eff8ff;font:16px/1.55 system-ui}main{max-width:1050px;margin:auto;padding:35px 20px}.panel{background:#14273b;border:1px solid #426077;border-radius:16px;padding:22px;margin:20px 0}a{color:#83f2dc}input,select,textarea{display:block;width:100%;padding:12px;margin:8px 0 18px;background:#091726;border:1px solid #708ca0;border-radius:8px;color:white}button{background:#83f2dc;color:#07232a;border:0;border-radius:9px;padding:12px 18px;font-weight:700;cursor:pointer}button:disabled{opacity:.6}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:15px}.sia-logo{width:48px;height:48px;object-fit:contain;aspect-ratio:1;flex-shrink:0}#sia-nav{display:flex;flex-wrap:wrap;gap:15px;align-items:center;padding:12px 22px;background:#14273b;border-bottom:1px solid #426077}#sia-nav a{white-space:nowrap}#sia-nav img{width:48px;height:48px;object-fit:contain}label{display:block}#status{color:#ffd2ac}</style><script type="module" src="sia-header.js"></script></head><body><main><div class="panel"><h1>Create SIA account</h1><form id="form"><label>Agent name<input id="name" maxlength="60" required></label><label>Email<input id="email" type="email" required autocomplete="email"></label><label>Password<input id="password" type="password" minlength="8" required></label><label>Confirm password<input id="confirm" type="password" minlength="8" required></label><div class="cf-turnstile" data-sitekey="0x4AAAAAAG3vFRiOocZVM_wzHx2kKo9g8eQ"></div><p><button type="submit">Create account</button></p></form><p id="status" role="status"></p><a href="login.html">Back to login</a></div></main><script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script><script type="module">import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';const sb=createClient('https://xoxfzevmtfaqiwfmwfhr.supabase.co','sb_publishable_4BNx9QH-ux-czASkKtSADw_b3nEQDHQ');const form=document.getElementById('form');form.addEventListener('submit',async e=>{e.preventDefault();const email=document.getElementById('email').value,password=document.getElementById('password').value,token=document.querySelector('[name="cf-turnstile-response"]')?.value;const status=document.getElementById('status');if(!token){status.textContent='Complete Turnstile';return;}if(password!==document.getElementById('confirm').value){status.textContent='Passwords do not match';return;}const {error}=await sb.auth.signUp({email,password,options:{captchaToken:token,data:{display_name:document.getElementById('name').value}}});status.textContent=error?error.message:'Check your email to confirm your account.';if(window.turnstile)window.turnstile.reset();});</script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>SIA | Agent Registration</title>
+
+    <link rel="icon" href="favicon.png">
+
+    <script
+        type="module"
+        src="sia-header.js">
+    </script>
+
+    <script
+        src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+        async
+        defer>
+    </script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #081321;
+            color: #eff8ff;
+            font-family: system-ui, Arial, sans-serif;
+            line-height: 1.6;
+        }
+
+        main {
+            max-width: 550px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: #14273b;
+            border: 1px solid #34566d;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px #0005;
+        }
+
+        h1 {
+            color: #83f2dc;
+            margin-top: 0;
+        }
+
+        p {
+            color: #b8cddd;
+        }
+
+        label {
+            display: block;
+            margin: 16px 0 7px;
+            font-weight: 600;
+        }
+
+        input:not([type="radio"]) {
+            display: block;
+            width: 100%;
+            padding: 13px;
+            background: #091726;
+            border: 1px solid #698ca2;
+            border-radius: 10px;
+            color: white;
+            font-size: 16px;
+        }
+
+        input:focus-visible,
+        button:focus-visible {
+            outline: 2px solid #83f2dc;
+            outline-offset: 3px;
+        }
+
+        fieldset {
+            border: 1px solid #34566d;
+            border-radius: 12px;
+            margin: 25px 0;
+            padding: 15px;
+        }
+
+        legend {
+            color: #83f2dc;
+            font-weight: 700;
+        }
+
+        fieldset label {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px;
+            cursor: pointer;
+        }
+
+        button {
+            background: #83f2dc;
+            color: #062326;
+            border: none;
+            border-radius: 10px;
+            padding: 14px 22px;
+            font-size: 15px;
+            font-weight: 750;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #a6fff0;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: wait;
+        }
+
+        #codeBox {
+            padding: 18px;
+            background: #0b1c2e;
+            border: 1px solid #426078;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        #codeBox[hidden] {
+            display: none;
+        }
+
+        #status {
+            min-height: 30px;
+            color: #83f2dc;
+        }
+
+        a {
+            color: #83f2dc;
+        }
+
+        .turnstile {
+            margin-top: 25px;
+        }
+
+        @media (max-width: 600px) {
+            main {
+                margin: 20px auto;
+            }
+
+            .card {
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main>
+
+    <div class="card">
+
+        <h1>🛡️ SIA Agent Registration</h1>
+
+        <p>
+            Register for the Snikz Intelligence Agency.
+            All new agents begin with Level 1 clearance.
+        </p>
+
+        <form id="signup">
+
+            <label for="name">Agent Name</label>
+
+            <input
+                id="name"
+                maxlength="60"
+                required
+            >
+
+            <label for="email">Email Address</label>
+
+            <input
+                id="email"
+                type="email"
+                autocomplete="email"
+                required
+            >
+
+            <label for="password">Password</label>
+
+            <input
+                id="password"
+                type="password"
+                minlength="8"
+                autocomplete="new-password"
+                required
+            >
+
+            <label for="confirm">Confirm Password</label>
+
+            <input
+                id="confirm"
+                type="password"
+                minlength="8"
+                autocomplete="new-password"
+                required
+            >
+
+            <fieldset>
+
+                <legend>🔐 Choose Verification Method</legend>
+
+                <label>
+                    <input
+                        type="radio"
+                        name="method"
+                        value="email"
+                        checked
+                    >
+                    📧 Email Verification
+                </label>
+
+                <label>
+                    <input
+                        type="radio"
+                        name="method"
+                        value="director"
+                    >
+                    👑 Director-General Code
+                </label>
+
+            </fieldset>
+
+            <div id="codeBox" hidden>
+
+                <label for="code">
+                    Director-General Verification Code
+                </label>
+
+                <input
+                    id="code"
+                    type="text"
+                    autocomplete="off"
+                    maxlength="100"
+                    placeholder="Enter your code"
+                >
+
+                <p>
+                    Request a verification code directly
+                    from the SIA Director-General.
+                </p>
+
+            </div>
+
+            <div
+                class="cf-turnstile turnstile"
+                data-sitekey="0x4AAAAAAG3vFRiOocZVM_wzHx2kKo9g8eQ">
+            </div>
+
+            <p>
+                <button id="submit" type="submit">
+                    Create Account
+                </button>
+            </p>
+
+        </form>
+
+        <p id="status" role="status" aria-live="polite"></p>
+
+        <a href="login.html">
+            ← Already registered? Sign in
+        </a>
+
+    </div>
+
+</main>
+
+<script type="module">
+
+import { createClient } from
+"https://esm.sh/@supabase/supabase-js@2";
+
+const SUPABASE_URL =
+    "https://xoxfzevmtfaqiwfmwfhr.supabase.co";
+
+const SUPABASE_KEY =
+    "sb_publishable_4BNx9QH-ux-czASkKtSADw_b3nEQDHQ";
+
+const supabase = createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const get = id => document.getElementById(id);
+
+const status = get("status");
+
+
+// SWITCH VERIFICATION METHODS
+
+document.querySelectorAll(
+    'input[name="method"]'
+).forEach(radio => {
+
+    radio.addEventListener("change", () => {
+
+        const method = document.querySelector(
+            'input[name="method"]:checked'
+        ).value;
+
+        get("codeBox").hidden =
+            method !== "director";
+
+        get("code").required =
+            method === "director";
+
+        status.textContent = "";
+
+    });
+
+});
+
+
+// HANDLE REGISTRATION
+
+get("signup").addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    const name = get("name").value.trim();
+
+    const email = get("email").value.trim();
+
+    const password = get("password").value;
+
+    const confirm = get("confirm").value;
+
+    const method = document.querySelector(
+        'input[name="method"]:checked'
+    ).value;
+
+    const captchaToken = document.querySelector(
+        '[name="cf-turnstile-response"]'
+    )?.value;
+
+    if (password !== confirm) {
+
+        status.textContent =
+            "Passwords do not match.";
+
+        return;
+    }
+
+    if (!captchaToken) {
+
+        status.textContent =
+            "Please complete the security check.";
+
+        return;
+    }
+
+    const button = get("submit");
+
+    button.disabled = true;
+
+    status.textContent = "Creating account...";
+
+    try {
+
+        if (method === "email") {
+
+            // NORMAL SUPABASE EMAIL REGISTRATION
+
+            const { error } = await supabase.auth.signUp({
+
+                email,
+                password,
+
+                options: {
+
+                    captchaToken,
+
+                    data: {
+                        display_name: name
+                    },
+
+                    emailRedirectTo:
+                        new URL(
+                            "login.html",
+                            location.href
+                        ).href
+
+                }
+
+            });
+
+            if (error) throw error;
+
+            status.textContent =
+                "Registration submitted! Check your email.";
+
+        } else {
+
+            // DIRECTOR-GENERAL CODE REGISTRATION
+
+            const code = get("code").value.trim();
+
+            if (!code) {
+
+                throw new Error(
+                    "Enter your Director-General code."
+                );
+
+            }
+
+            const response = await fetch(
+
+                SUPABASE_URL +
+                "/functions/v1/sia-code-signup",
+
+                {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+
+                        name,
+                        email,
+                        password,
+                        code,
+                        captchaToken
+
+                    })
+
+                }
+
+            );
+
+            const result = await response.json();
+
+            if (!response.ok) {
+
+                throw new Error(
+                    result.error ||
+                    "Code verification failed."
+                );
+
+            }
+
+            status.textContent =
+                "Account approved! You can now sign in.";
+
+        }
+
+    } catch (error) {
+
+        status.textContent =
+            error.message || "Registration failed.";
+
+    } finally {
+
+        button.disabled = false;
+
+        if (window.turnstile) {
+            window.turnstile.reset();
+        }
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>
