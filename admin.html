@@ -1,1 +1,1173 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Administration | SIA</title><link rel="icon" type="image/png" href="favicon.png?v=7"><style>*,*:before,*:after{box-sizing:border-box}body{margin:0;background:#081321;color:#eff8ff;font:16px/1.55 system-ui}main{max-width:1050px;margin:auto;padding:35px 20px}.panel{background:#14273b;border:1px solid #426077;border-radius:16px;padding:22px;margin:20px 0}a{color:#83f2dc}input,select,textarea{display:block;width:100%;padding:12px;margin:8px 0 18px;background:#091726;border:1px solid #708ca0;border-radius:8px;color:white}button{background:#83f2dc;color:#07232a;border:0;border-radius:9px;padding:12px 18px;font-weight:700;cursor:pointer}button:disabled{opacity:.6}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:15px}.sia-logo{width:48px;height:48px;object-fit:contain;aspect-ratio:1;flex-shrink:0}#sia-nav{display:flex;flex-wrap:wrap;gap:15px;align-items:center;padding:12px 22px;background:#14273b;border-bottom:1px solid #426077}#sia-nav a{white-space:nowrap}#sia-nav img{width:48px;height:48px;object-fit:contain}label{display:block}#status{color:#ffd2ac}</style><script type="module" src="sia-header.js"></script></head><body><main><h1>SIA Administration</h1><p id="status"></p><div id="controls" hidden><section><h2>Personnel</h2><div id="agents" class="grid"></div></section><section class="panel"><h2>Divisions</h2><form id="newDivision"><label>New division name<input id="divisionName" required minlength="3" maxlength="80"></label><button>Create division</button></form><div id="divisions"></div></section></div></main><script type="module">import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';const sb=createClient('https://xoxfzevmtfaqiwfmwfhr.supabase.co','sb_publishable_4BNx9QH-ux-czASkKtSADw_b3nEQDHQ');const status=document.getElementById('status');const {data:{user}}=await sb.auth.getUser();if(!user){location.href='login.html'}else{const {data:allowed,error:checkError}=await sb.rpc('sia_is_admin');if(checkError||!allowed){status.textContent='Administrator access required';}else{document.getElementById('controls').hidden=false;load();}}let people=[];async function load(){const {data,error}=await sb.rpc('sia_admin_agents');if(error){status.textContent=error.message;return;}people=data;const list=document.getElementById('agents');list.replaceChildren();for(const p of people){const row=document.createElement('div');row.className='panel';const title=document.createElement('strong');title.textContent=p.agent_name;const rank=document.createElement('input');rank.value=p.rank;const level=document.createElement('select');for(let n=1;n<=5;n++)level.add(new Option('Level '+n,n));level.value=p.clearance;const label=document.createElement('label');label.textContent='Administrator ';const admin=document.createElement('input');admin.type='checkbox';admin.style.width='auto';admin.checked=p.is_admin;label.append(admin);const save=document.createElement('button');save.textContent='Save agent';save.onclick=async()=>{const {error}=await sb.rpc('sia_admin_set_agent',{target_user:p.user_id,new_level:Number(level.value),new_rank:rank.value,new_admin:admin.checked});status.textContent=error?error.message:'Saved';if(!error)load()};row.append(title,rank,level,label,save);list.append(row);}await loadDivisions();}async function loadDivisions(){const {data,error}=await sb.from('sia_divisions').select('id,name,leader_id').order('name');if(error){status.textContent=error.message;return;}const {data:members,error:me}=await sb.rpc('sia_admin_division_members');if(me){status.textContent=me.message;return;}const wrap=document.getElementById('divisions');wrap.replaceChildren();for(const div of data){const row=document.createElement('div');row.className='panel';const title=document.createElement('h3');title.textContent=div.name;const leader=document.createElement('select');leader.add(new Option('No leader',''));for(const p of people.filter(p=>p.clearance>=4))leader.add(new Option(p.agent_name,p.user_id));leader.value=div.leader_id||'';const leaderButton=document.createElement('button');leaderButton.textContent='Assign leader';leaderButton.onclick=async()=>{const {error}=await sb.rpc('sia_admin_assign_leader',{division_id:div.id,target_user:leader.value||null});status.textContent=error?error.message:'Leader saved';if(!error)loadDivisions()};const agent=document.createElement('select');agent.add(new Option('Choose agent',''));for(const p of people)agent.add(new Option(p.agent_name,p.user_id));const assign=document.createElement('button');assign.textContent='Assign agent';assign.onclick=async()=>{if(!agent.value)return;const {error}=await sb.rpc('sia_admin_assign_member',{division_id:div.id,target_user:agent.value});status.textContent=error?error.message:'Agent assigned';if(!error)loadDivisions()};const names=document.createElement('p');names.textContent='Members: '+(members.filter(m=>m.division_id===div.id).map(m=>people.find(p=>p.user_id===m.user_id)?.agent_name||'Unknown').join(', ')||'None');row.append(title,leader,leaderButton,agent,assign,names);wrap.append(row);}}document.getElementById('newDivision').addEventListener('submit',async e=>{e.preventDefault();const {error}=await sb.rpc('sia_admin_create_division',{division_name:document.getElementById('divisionName').value});status.textContent=error?error.message:'Division created';if(!error){e.target.reset();loadDivisions()}});</script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>SIA | Directorate Administration</title>
+
+    <link
+        rel="icon"
+        type="image/png"
+        href="favicon.png?v=12"
+    >
+
+    <script type="module" src="sia-header.js"></script>
+
+    <style>
+        :root {
+            --bg: #081321;
+            --surface: #14273b;
+            --surface2: #0b1c2e;
+            --border: #426077;
+            --cyan: #83f2dc;
+            --text: #eff8ff;
+            --muted: #b8cddd;
+            --danger: #ff9eaa;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font: 16px/1.6 system-ui, Arial, sans-serif;
+        }
+
+        main {
+            max-width: 1250px;
+            margin: auto;
+            padding: 40px 20px 90px;
+        }
+
+        .eyebrow {
+            color: var(--cyan);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 3px;
+        }
+
+        h1 {
+            font-size: clamp(34px, 5vw, 55px);
+            margin: 12px 0;
+        }
+
+        h2 {
+            margin-top: 0;
+        }
+
+        h3 {
+            margin-top: 0;
+        }
+
+        p {
+            color: var(--muted);
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 28px;
+            margin: 24px 0;
+        }
+
+        .section-description {
+            margin-bottom: 25px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(260px, 1fr));
+            gap: 18px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        input,
+        select {
+            display: block;
+            width: 100%;
+            min-width: 0;
+            padding: 13px 15px;
+            margin: 8px 0 18px;
+
+            background: var(--surface2);
+            color: white;
+
+            border: 1px solid #718da1;
+            border-radius: 10px;
+
+            font: inherit;
+        }
+
+        input[type="checkbox"] {
+            display: inline-block;
+            width: auto;
+            margin: 0 8px 0 0;
+        }
+
+        button {
+            padding: 13px 20px;
+
+            border: none;
+            border-radius: 10px;
+
+            background: var(--cyan);
+            color: #062326;
+
+            font: inherit;
+            font-weight: 750;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #a6fff0;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: wait;
+        }
+
+        .danger {
+            background: #733343;
+            color: white;
+        }
+
+        .danger:hover {
+            background: #954458;
+        }
+
+        .agent-card {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 22px;
+        }
+
+        .agent-card strong {
+            display: block;
+            color: var(--cyan);
+            font-size: 19px;
+            margin-bottom: 20px;
+        }
+
+        .division-card {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 25px;
+            margin-top: 22px;
+        }
+
+        .division-card h3 {
+            color: var(--cyan);
+            margin-bottom: 22px;
+        }
+
+        .division-actions {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(220px, 1fr));
+            gap: 25px;
+        }
+
+        .action-group {
+            min-width: 0;
+        }
+
+        .action-group button {
+            margin-top: 5px;
+        }
+
+        .members {
+            margin-top: 25px;
+            padding: 15px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--muted);
+        }
+
+        .code-output {
+            margin-top: 25px;
+            padding: 20px;
+            background: #0b1c2e;
+            border: 1px solid var(--cyan);
+            border-radius: 12px;
+        }
+
+        .code-history {
+            display: grid;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .code-row {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .code-row strong {
+            color: var(--cyan);
+        }
+
+        .status {
+            padding: 14px 18px;
+            margin: 20px 0;
+            background: #122b3e;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: #ffd3aa;
+            min-height: 52px;
+        }
+
+        .button-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .code-settings {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .code-settings > div {
+            min-width: 0;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        @media (max-width: 600px) {
+            main {
+                padding: 25px 15px 60px;
+            }
+
+            .panel {
+                padding: 20px;
+            }
+
+            .division-actions {
+                grid-template-columns: 1fr;
+            }
+
+            .button-row button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main>
+
+    <div class="eyebrow">
+        DIRECTORATE CONTROL
+    </div>
+
+    <h1>👑 SIA Administration</h1>
+
+    <p>
+        Secure personnel management, division operations
+        and registration-code administration.
+    </p>
+
+    <div
+        id="status"
+        class="status"
+        role="status"
+        aria-live="polite">
+        Checking administrator permissions...
+    </div>
+
+    <div id="adminControls" hidden>
+
+        <!-- PERSONNEL MANAGEMENT -->
+
+        <section class="panel">
+
+            <h2>👥 Personnel Management</h2>
+
+            <p class="section-description">
+                Manage registered agents, ranks,
+                security clearance and administrator status.
+            </p>
+
+            <div id="agents" class="grid"></div>
+
+        </section>
+
+
+        <!-- DIVISION MANAGEMENT -->
+
+        <section class="panel">
+
+            <h2>🏛️ Division Management</h2>
+
+            <p>
+                Create divisions, assign members
+                and appoint eligible division leaders.
+            </p>
+
+            <form id="newDivision">
+
+                <label for="divisionName">
+                    New Division Name
+                </label>
+
+                <input
+                    id="divisionName"
+                    minlength="3"
+                    maxlength="80"
+                    placeholder="Enter division name"
+                    required
+                >
+
+                <button type="submit">
+                    Create Division
+                </button>
+
+            </form>
+
+            <div id="divisions"></div>
+
+        </section>
+
+
+        <!-- CODE MANAGEMENT -->
+
+        <section class="panel">
+
+            <h2>🔑 Registration Code Management</h2>
+
+            <p>
+                Generate secure registration codes
+                for new SIA agents.
+            </p>
+
+            <div class="code-settings">
+
+                <div>
+
+                    <label for="codeType">
+                        Code Type
+                    </label>
+
+                    <select id="codeType">
+
+                        <option value="single">
+                            Single-use
+                        </option>
+
+                        <option value="reusable">
+                            Reusable
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div>
+
+                    <label for="codeMinutes">
+                        Expiration (Minutes)
+                    </label>
+
+                    <input
+                        id="codeMinutes"
+                        type="number"
+                        min="1"
+                        max="10080"
+                        value="15"
+                    >
+
+                </div>
+
+                <div>
+
+                    <label for="codeUses">
+                        Maximum Uses
+                    </label>
+
+                    <input
+                        id="codeUses"
+                        type="number"
+                        min="1"
+                        max="100"
+                        value="1"
+                    >
+
+                </div>
+
+            </div>
+
+            <button
+                id="generateCode"
+                type="button">
+                🔑 Generate Verification Code
+            </button>
+
+            <div
+                id="generatedCodeBox"
+                class="code-output"
+                hidden>
+
+                <label for="generatedCode">
+                    Generated Code
+                </label>
+
+                <input
+                    id="generatedCode"
+                    readonly
+                >
+
+                <button
+                    id="copyCode"
+                    type="button">
+                    📋 Copy Code
+                </button>
+
+                <p>
+                    Copy this code now. It will not
+                    be displayed again after leaving the page.
+                </p>
+
+            </div>
+
+            <p
+                id="codeStatus"
+                role="status"
+                aria-live="polite">
+            </p>
+
+            <h3>Existing Verification Codes</h3>
+
+            <div
+                id="codeList"
+                class="code-history">
+            </div>
+
+            <button
+                id="refreshCodes"
+                type="button">
+                Refresh Code List
+            </button>
+
+        </section>
+
+    </div>
+
+</main>
+
+
+<script type="module">
+
+import { createClient } from
+"https://esm.sh/@supabase/supabase-js@2";
+
+const SUPABASE_URL =
+    "https://xoxfzevmtfaqiwfmwfhr.supabase.co";
+
+const SUPABASE_KEY =
+    "sb_publishable_4BNx9QH-ux-czASkKtSADw_b3nEQDHQ";
+
+const sb = createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const CODE_FUNCTION_URL =
+    SUPABASE_URL + "/functions/v1/sia-admin-codes";
+
+const get = id => document.getElementById(id);
+
+const status = get("status");
+
+let people = [];
+
+
+// ==========================================
+// INITIALISE ADMIN PANEL
+// ==========================================
+
+async function initialiseAdmin() {
+
+    const {
+        data: { user },
+        error: authError
+    } = await sb.auth.getUser();
+
+    if (authError || !user) {
+
+        window.location.replace("login.html");
+        return;
+
+    }
+
+    const {
+        data: isAdmin,
+        error: adminError
+    } = await sb.rpc("sia_is_admin");
+
+    if (adminError || isAdmin !== true) {
+
+        status.textContent =
+            "Access denied. Administrator account required.";
+
+        return;
+
+    }
+
+    get("adminControls").hidden = false;
+
+    status.textContent =
+        "Administrator access verified.";
+
+    await loadAgents();
+    await loadDivisions();
+    await loadCodes();
+
+}
+
+
+// ==========================================
+// LOAD AGENTS
+// ==========================================
+
+async function loadAgents() {
+
+    const { data, error } =
+        await sb.rpc("sia_admin_agents");
+
+    if (error) {
+
+        status.textContent = error.message;
+        return;
+
+    }
+
+    people = data || [];
+
+    const container = get("agents");
+
+    container.replaceChildren();
+
+    for (const person of people) {
+
+        const card = document.createElement("div");
+
+        card.className = "agent-card";
+
+        const name = document.createElement("strong");
+
+        name.textContent = person.agent_name;
+
+        const rank = document.createElement("input");
+
+        rank.value = person.rank || "";
+
+        rank.setAttribute(
+            "aria-label",
+            "Rank for " + person.agent_name
+        );
+
+        const level = document.createElement("select");
+
+        level.setAttribute(
+            "aria-label",
+            "Clearance for " + person.agent_name
+        );
+
+        for (let i = 1; i <= 5; i++) {
+
+            level.add(
+                new Option("Level " + i, String(i))
+            );
+
+        }
+
+        level.value = String(person.clearance);
+
+        const adminLabel = document.createElement("label");
+
+        const adminCheckbox =
+            document.createElement("input");
+
+        adminCheckbox.type = "checkbox";
+        adminCheckbox.checked = person.is_admin;
+
+        adminLabel.append(
+            adminCheckbox,
+            document.createTextNode("Administrator")
+        );
+
+        const save = document.createElement("button");
+
+        save.type = "button";
+        save.textContent = "Save Agent";
+
+        save.addEventListener("click", async () => {
+
+            save.disabled = true;
+
+            const { error } = await sb.rpc(
+                "sia_admin_set_agent",
+                {
+                    target_user: person.user_id,
+                    new_level: Number(level.value),
+                    new_rank: rank.value.trim(),
+                    new_admin: adminCheckbox.checked
+                }
+            );
+
+            status.textContent =
+                error ? error.message : "Agent updated.";
+
+            save.disabled = false;
+
+            if (!error) {
+                await loadAgents();
+            }
+
+        });
+
+        card.append(
+            name,
+            rank,
+            level,
+            adminLabel,
+            save
+        );
+
+        container.appendChild(card);
+
+    }
+
+}
+
+
+// ==========================================
+// DIVISION MANAGEMENT
+// ==========================================
+
+async function loadDivisions() {
+
+    const { data: divisions, error } = await sb
+        .from("sia_divisions")
+        .select("id, name, leader_id")
+        .order("name");
+
+    if (error) {
+
+        status.textContent = error.message;
+        return;
+
+    }
+
+    const {
+        data: memberships,
+        error: memberError
+    } = await sb.rpc("sia_admin_division_members");
+
+    if (memberError) {
+
+        status.textContent = memberError.message;
+        return;
+
+    }
+
+    const container = get("divisions");
+
+    container.replaceChildren();
+
+    for (const division of divisions || []) {
+
+        const card = document.createElement("div");
+
+        card.className = "division-card";
+
+        const title = document.createElement("h3");
+
+        title.textContent = division.name;
+
+        const actions = document.createElement("div");
+
+        actions.className = "division-actions";
+
+
+        // DIVISION LEADER
+
+        const leaderGroup = document.createElement("div");
+
+        leaderGroup.className = "action-group";
+
+        const leaderLabel = document.createElement("label");
+
+        leaderLabel.textContent = "Division Leader";
+
+        const leaderSelect = document.createElement("select");
+
+        leaderSelect.add(
+            new Option("No leader", "")
+        );
+
+        for (const person of people) {
+
+            if (person.clearance >= 4) {
+
+                leaderSelect.add(
+                    new Option(
+                        person.agent_name,
+                        person.user_id
+                    )
+                );
+
+            }
+
+        }
+
+        leaderSelect.value = division.leader_id || "";
+
+        const leaderButton =
+            document.createElement("button");
+
+        leaderButton.type = "button";
+        leaderButton.textContent = "Assign Leader";
+
+        leaderButton.addEventListener("click", async () => {
+
+            const { error } = await sb.rpc(
+                "sia_admin_assign_leader",
+                {
+                    division_id: division.id,
+                    target_user: leaderSelect.value || null
+                }
+            );
+
+            status.textContent =
+                error ? error.message : "Leader assigned.";
+
+            if (!error) await loadDivisions();
+
+        });
+
+        leaderGroup.append(
+            leaderLabel,
+            leaderSelect,
+            leaderButton
+        );
+
+
+        // DIVISION MEMBERS
+
+        const memberGroup = document.createElement("div");
+
+        memberGroup.className = "action-group";
+
+        const memberLabel = document.createElement("label");
+
+        memberLabel.textContent = "Assign Agent";
+
+        const memberSelect = document.createElement("select");
+
+        memberSelect.add(
+            new Option("Choose agent", "")
+        );
+
+        for (const person of people) {
+
+            memberSelect.add(
+                new Option(
+                    person.agent_name,
+                    person.user_id
+                )
+            );
+
+        }
+
+        const memberButton =
+            document.createElement("button");
+
+        memberButton.type = "button";
+        memberButton.textContent = "Assign Agent";
+
+        memberButton.addEventListener("click", async () => {
+
+            if (!memberSelect.value) {
+                status.textContent = "Select an agent first.";
+                return;
+            }
+
+            const { error } = await sb.rpc(
+                "sia_admin_assign_member",
+                {
+                    division_id: division.id,
+                    target_user: memberSelect.value
+                }
+            );
+
+            status.textContent =
+                error ? error.message : "Agent assigned.";
+
+            if (!error) await loadDivisions();
+
+        });
+
+        memberGroup.append(
+            memberLabel,
+            memberSelect,
+            memberButton
+        );
+
+        actions.append(
+            leaderGroup,
+            memberGroup
+        );
+
+
+        // MEMBER LIST
+
+        const memberList = document.createElement("div");
+
+        memberList.className = "members";
+
+        const assigned = (memberships || [])
+            .filter(m => m.division_id === division.id)
+            .map(m => {
+
+                const person = people.find(
+                    p => p.user_id === m.user_id
+                );
+
+                return person
+                    ? person.agent_name
+                    : "Unknown Agent";
+
+            });
+
+        memberList.textContent =
+            "Members: " +
+            (assigned.join(", ") || "None");
+
+        card.append(
+            title,
+            actions,
+            memberList
+        );
+
+        container.appendChild(card);
+
+    }
+
+}
+
+
+// CREATE DIVISION
+
+get("newDivision").addEventListener(
+    "submit",
+    async event => {
+
+        event.preventDefault();
+
+        const name = get("divisionName").value.trim();
+
+        const { error } = await sb.rpc(
+            "sia_admin_create_division",
+            {
+                division_name: name
+            }
+        );
+
+        status.textContent =
+            error ? error.message : "Division created.";
+
+        if (!error) {
+
+            event.target.reset();
+
+            await loadDivisions();
+
+        }
+
+    }
+);
+
+
+// ==========================================
+// REGISTRATION CODE MANAGEMENT
+// ==========================================
+
+const codeType = get("codeType");
+const codeUses = get("codeUses");
+const codeStatus = get("codeStatus");
+
+codeUses.disabled = true;
+
+codeType.addEventListener("change", () => {
+
+    if (codeType.value === "single") {
+
+        codeUses.value = 1;
+        codeUses.disabled = true;
+
+    } else {
+
+        codeUses.disabled = false;
+
+    }
+
+});
+
+
+// SECURE EDGE FUNCTION REQUEST
+
+async function codeRequest(payload) {
+
+    const {
+        data: { session },
+        error
+    } = await sb.auth.getSession();
+
+    if (error || !session) {
+
+        throw new Error(
+            "Please sign in again."
+        );
+
+    }
+
+    const response = await fetch(
+        CODE_FUNCTION_URL,
+        {
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json",
+
+                "Authorization":
+                    `Bearer ${session.access_token}`,
+
+                "apikey": SUPABASE_KEY
+            },
+
+            body: JSON.stringify(payload)
+        }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+
+        throw new Error(
+            result.error || "Request failed."
+        );
+
+    }
+
+    return result;
+
+}
+
+
+// GENERATE CODE
+
+get("generateCode").addEventListener(
+    "click",
+    async () => {
+
+        const button = get("generateCode");
+
+        button.disabled = true;
+
+        codeStatus.textContent =
+            "Generating verification code...";
+
+        try {
+
+            const result = await codeRequest({
+
+                action: "generate",
+
+                kind: codeType.value,
+
+                minutes: Number(
+                    get("codeMinutes").value
+                ),
+
+                maxUses:
+                    codeType.value === "single"
+                        ? 1
+                        : Number(codeUses.value)
+
+            });
+
+            get("generatedCode").value =
+                result.code;
+
+            get("generatedCodeBox").hidden = false;
+
+            codeStatus.textContent =
+                "Verification code generated.";
+
+            await loadCodes();
+
+        } catch (error) {
+
+            codeStatus.textContent =
+                error.message;
+
+        } finally {
+
+            button.disabled = false;
+
+        }
+
+    }
+);
+
+
+// COPY CODE
+
+get("copyCode").addEventListener(
+    "click",
+    async () => {
+
+        const code = get("generatedCode").value;
+
+        try {
+
+            await navigator.clipboard.writeText(code);
+
+            codeStatus.textContent =
+                "Code copied to clipboard.";
+
+        } catch {
+
+            codeStatus.textContent =
+                "Copy failed. Copy the code manually.";
+
+        }
+
+    }
+);
+
+
+// LOAD EXISTING CODES
+
+async function loadCodes() {
+
+    const container = get("codeList");
+
+    container.replaceChildren();
+
+    try {
+
+        const result = await codeRequest({
+            action: "list"
+        });
+
+        for (const code of result.codes || []) {
+
+            const row = document.createElement("div");
+
+            row.className = "code-row";
+
+            const description =
+                document.createElement("p");
+
+            description.textContent =
+                `Code #${code.id} | ${code.kind} | ` +
+                `${code.uses}/${code.max_uses} uses | ` +
+                `Expires: ${new Date(
+                    code.expires_at
+                ).toLocaleString()} | ` +
+                (code.revoked ? "Revoked" : "Active");
+
+            row.appendChild(description);
+
+            if (!code.revoked) {
+
+                const revoke =
+                    document.createElement("button");
+
+                revoke.type = "button";
+                revoke.className = "danger";
+                revoke.textContent = "Revoke Code";
+
+                revoke.addEventListener(
+                    "click",
+                    async () => {
+
+                        try {
+
+                            await codeRequest({
+                                action: "revoke",
+                                id: code.id
+                            });
+
+                            await loadCodes();
+
+                        } catch (error) {
+
+                            codeStatus.textContent =
+                                error.message;
+
+                        }
+
+                    }
+                );
+
+                row.appendChild(revoke);
+
+            }
+
+            container.appendChild(row);
+
+        }
+
+    } catch (error) {
+
+        codeStatus.textContent =
+            error.message;
+
+    }
+
+}
+
+get("refreshCodes").addEventListener(
+    "click",
+    loadCodes
+);
+
+
+// START ADMIN PANEL
+
+initialiseAdmin();
+
+</script>
+
+</body>
+</html>
