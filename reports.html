@@ -1,1 +1,574 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reports | SIA</title><link rel="icon" type="image/png" href="favicon.png?v=7"><style>*,*:before,*:after{box-sizing:border-box}body{margin:0;background:#081321;color:#eff8ff;font:16px/1.55 system-ui}main{max-width:1050px;margin:auto;padding:35px 20px}.panel{background:#14273b;border:1px solid #426077;border-radius:16px;padding:22px;margin:20px 0}a{color:#83f2dc}input,select,textarea{display:block;width:100%;padding:12px;margin:8px 0 18px;background:#091726;border:1px solid #708ca0;border-radius:8px;color:white}button{background:#83f2dc;color:#07232a;border:0;border-radius:9px;padding:12px 18px;font-weight:700;cursor:pointer}button:disabled{opacity:.6}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:15px}.sia-logo{width:48px;height:48px;object-fit:contain;aspect-ratio:1;flex-shrink:0}#sia-nav{display:flex;flex-wrap:wrap;gap:15px;align-items:center;padding:12px 22px;background:#14273b;border-bottom:1px solid #426077}#sia-nav a{white-space:nowrap}#sia-nav img{width:48px;height:48px;object-fit:contain}label{display:block}#status{color:#ffd2ac}</style><script type="module" src="sia-header.js"></script></head><body><main><h1>Intelligence Reports</h1><p>Fictional case archive.</p><div class="grid"><div class="panel"><a href="report-01.html">Case 01</a></div><div class="panel"><a href="report-02.html">Case 02</a></div><div class="panel"><a href="report-03.html">Case 03</a></div><div class="panel"><a href="report-04.html">Case 04</a></div><div class="panel"><a href="report-05.html">Case 05</a></div><div class="panel"><a href="report-06.html">Case 06</a></div><div class="panel"><a href="report-07.html">Case 07</a></div><div class="panel"><a href="report-08.html">Case 08</a></div><div class="panel"><a href="report-09.html">Case 09</a></div><div class="panel"><a href="report-10.html">Case 10</a></div><div class="panel"><a href="report-11.html">Case 11</a></div><div class="panel"><a href="report-12.html">Case 12</a></div><div class="panel"><a href="report-13.html">Case 13</a></div><div class="panel"><a href="report-14.html">Case 14</a></div><div class="panel"><a href="report-15.html">Case 15</a></div><div class="panel"><a href="report-16.html">Case 16</a></div><div class="panel"><a href="report-17.html">Case 17</a></div><div class="panel"><a href="report-18.html">Case 18</a></div><div class="panel"><a href="report-19.html">Case 19</a></div><div class="panel"><a href="report-20.html">Case 20</a></div><div class="panel"><a href="report-21.html">Case 21</a></div><div class="panel"><a href="report-22.html">Case 22</a></div><div class="panel"><a href="report-23.html">Case 23</a></div><div class="panel"><a href="report-24.html">Case 24</a></div><div class="panel"><a href="report-25.html">Case 25</a></div><div class="panel"><a href="report-26.html">Case 26</a></div><div class="panel"><a href="report-27.html">Case 27</a></div><div class="panel"><a href="report-28.html">Case 28</a></div><div class="panel"><a href="report-29.html">Case 29</a></div><div class="panel"><a href="report-30.html">Case 30</a></div><div class="panel"><a href="report-31.html">Case 31</a></div><div class="panel"><a href="report-32.html">Case 32</a></div><div class="panel"><a href="report-33.html">Case 33</a></div><div class="panel"><a href="report-34.html">Case 34</a></div><div class="panel"><a href="report-35.html">Case 35</a></div><div class="panel"><a href="report-36.html">Case 36</a></div><div class="panel"><a href="report-37.html">Case 37</a></div><div class="panel"><a href="report-38.html">Case 38</a></div><div class="panel"><a href="report-39.html">Case 39</a></div><div class="panel"><a href="report-40.html">Case 40</a></div><div class="panel"><a href="report-41.html">Case 41</a></div><div class="panel"><a href="report-42.html">Case 42</a></div><div class="panel"><a href="report-43.html">Case 43</a></div><div class="panel"><a href="report-44.html">Case 44</a></div><div class="panel"><a href="report-45.html">Case 45</a></div><div class="panel"><a href="report-46.html">Case 46</a></div><div class="panel"><a href="report-47.html">Case 47</a></div><div class="panel"><a href="report-48.html">Case 48</a></div><div class="panel"><a href="report-49.html">Case 49</a></div><div class="panel"><a href="report-50.html">Case 50</a></div><div class="panel"><a href="report-51.html">Case 51</a></div><div class="panel"><a href="report-52.html">Case 52</a></div><div class="panel"><a href="report-53.html">Case 53</a></div><div class="panel"><a href="report-54.html">Case 54</a></div><div class="panel"><a href="report-55.html">Case 55</a></div><div class="panel"><a href="report-56.html">Case 56</a></div><div class="panel"><a href="report-57.html">Case 57</a></div><div class="panel"><a href="report-58.html">Case 58</a></div><div class="panel"><a href="report-59.html">Case 59</a></div><div class="panel"><a href="report-60.html">Case 60</a></div></div></main></body></html>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>SIA | Intelligence Archives</title>
+
+    <link
+        rel="icon"
+        type="image/png"
+        href="favicon.png?v=8"
+    >
+
+    <script type="module" src="sia-header.js"></script>
+
+    <style>
+        :root {
+            --bg: #07111f;
+            --surface: #102238;
+            --surface-hover: #18334d;
+            --border: #29475f;
+            --cyan: #70f0df;
+            --text: #f1f7ff;
+            --muted: #a6bbcc;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background:
+                radial-gradient(
+                    circle at 85% 5%,
+                    #123f49 0%,
+                    transparent 35%
+                ),
+                var(--bg);
+
+            color: var(--text);
+            font-family: system-ui, Arial, sans-serif;
+            line-height: 1.6;
+        }
+
+        main {
+            max-width: 1250px;
+            margin: auto;
+            padding: 45px 24px 90px;
+        }
+
+        .eyebrow {
+            color: var(--cyan);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .hero {
+            padding: 45px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        h1 {
+            font-size: clamp(35px, 5vw, 62px);
+            line-height: 1.1;
+            margin: 16px 0;
+            letter-spacing: -1.5px;
+        }
+
+        .hero p {
+            color: var(--muted);
+            max-width: 700px;
+            font-size: 17px;
+        }
+
+        .archive-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 35px;
+        }
+
+        .stat {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 17px 25px;
+            min-width: 150px;
+        }
+
+        .stat strong {
+            display: block;
+            color: var(--cyan);
+            font-size: 27px;
+        }
+
+        .stat span {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            margin: 35px 0;
+        }
+
+        .search {
+            flex: 1;
+            min-width: 230px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 15px 18px;
+            background: #0b1c2e;
+            border: 1px solid #426078;
+            border-radius: 12px;
+            color: white;
+            font-size: 15px;
+        }
+
+        input:focus,
+        select:focus {
+            outline: 2px solid var(--cyan);
+            outline-offset: 2px;
+        }
+
+        .filter {
+            width: 220px;
+            max-width: 100%;
+        }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin: 45px 0 20px;
+        }
+
+        h2 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        .section-heading span {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .reports-grid {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fill, minmax(245px, 1fr));
+            gap: 17px;
+        }
+
+        .report-card {
+            display: flex;
+            flex-direction: column;
+            min-height: 205px;
+            padding: 23px;
+            background: linear-gradient(
+                145deg,
+                #142a40,
+                #0d1d30
+            );
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            text-decoration: none;
+            color: var(--text);
+            transition:
+                transform 0.2s,
+                border-color 0.2s,
+                background 0.2s;
+        }
+
+        .report-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--cyan);
+            background: var(--surface-hover);
+        }
+
+        .report-card:focus-visible {
+            outline: 3px solid var(--cyan);
+            outline-offset: 3px;
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .case-number {
+            color: var(--cyan);
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .badge {
+            font-size: 10px;
+            font-weight: 800;
+            padding: 5px 9px;
+            border-radius: 6px;
+            letter-spacing: 1px;
+        }
+
+        .sia-badge {
+            color: #86f7e6;
+            background: #12453f;
+        }
+
+        .lnx-badge {
+            color: #ffd48a;
+            background: #49381e;
+        }
+
+        .report-card h3 {
+            margin: 22px 0 8px;
+            font-size: 19px;
+        }
+
+        .report-card p {
+            color: var(--muted);
+            font-size: 13px;
+            margin: 0;
+        }
+
+        .open-link {
+            margin-top: auto;
+            padding-top: 22px;
+            color: var(--cyan);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .empty {
+            padding: 40px;
+            text-align: center;
+            color: var(--muted);
+            border: 1px dashed var(--border);
+            border-radius: 14px;
+        }
+
+        footer {
+            margin-top: 70px;
+            padding-top: 25px;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 12px;
+            text-align: center;
+        }
+
+        @media (max-width: 600px) {
+            main {
+                padding: 25px 16px 60px;
+            }
+
+            .hero {
+                padding: 25px 0;
+            }
+
+            .toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter {
+                width: 100%;
+            }
+
+            .reports-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main>
+
+    <section class="hero">
+
+        <div class="eyebrow">
+            SNIKZ INTELLIGENCE AGENCY
+        </div>
+
+        <h1>Intelligence Archives</h1>
+
+        <p>
+            Welcome to the SIA Intelligence Database.
+            Browse classified fictional investigations,
+            intelligence reports and anomalous research
+            conducted in collaboration with LNX Industries.
+        </p>
+
+        <div class="archive-stats">
+
+            <div class="stat">
+                <strong>060</strong>
+                <span>Total Case Files</span>
+            </div>
+
+            <div class="stat">
+                <strong>040</strong>
+                <span>SIA Investigations</span>
+            </div>
+
+            <div class="stat">
+                <strong>020</strong>
+                <span>LNX Research Files</span>
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="toolbar">
+
+        <div class="search">
+
+            <input
+                type="search"
+                id="searchInput"
+                placeholder="🔎 Search case number or title..."
+                aria-label="Search reports"
+            >
+
+        </div>
+
+        <select
+            id="divisionFilter"
+            class="filter"
+            aria-label="Filter report category"
+        >
+            <option value="all">All Reports</option>
+            <option value="sia">SIA Investigations</option>
+            <option value="lnx">LNX Industries</option>
+        </select>
+
+    </section>
+
+    <section id="siaSection">
+
+        <div class="section-heading">
+            <h2>🛡️ SIA Investigations</h2>
+            <span>FILES 001–040</span>
+        </div>
+
+        <div
+            id="siaReports"
+            class="reports-grid">
+        </div>
+
+    </section>
+
+    <section id="lnxSection">
+
+        <div class="section-heading">
+            <h2>☣️ LNX Industries</h2>
+            <span>FILES 041–060</span>
+        </div>
+
+        <div
+            id="lnxReports"
+            class="reports-grid">
+        </div>
+
+    </section>
+
+    <div
+        id="emptyMessage"
+        class="empty"
+        hidden>
+        No intelligence reports match your search.
+    </div>
+
+    <footer>
+        SNIKZ INTELLIGENCE AGENCY
+        <br>
+        Fictional Intelligence Archive
+    </footer>
+
+</main>
+
+<script>
+
+    // =====================================
+    // SIA INTELLIGENCE ARCHIVE
+    // =====================================
+
+    const reports = [];
+
+    // Generate 60 report links
+
+    for (let i = 1; i <= 60; i++) {
+
+        const number = String(i).padStart(3, "0");
+
+        const isLNX = i >= 41;
+
+        reports.push({
+
+            number: number,
+
+            title: isLNX
+                ? `LNX Research File ${number}`
+                : `SIA Intelligence Case ${number}`,
+
+            category: isLNX ? "lnx" : "sia",
+
+            filename: `report-${number}.html`
+
+        });
+
+    }
+
+
+    // =====================================
+    // CREATE REPORT CARDS
+    // =====================================
+
+    function createReportCard(report) {
+
+        const card = document.createElement("a");
+
+        card.className = "report-card";
+
+        card.href = report.filename;
+
+        const categoryLabel =
+            report.category === "lnx"
+                ? "LNX RESEARCH"
+                : "SIA FILE";
+
+        const badgeClass =
+            report.category === "lnx"
+                ? "lnx-badge"
+                : "sia-badge";
+
+        card.innerHTML = `
+
+            <div class="card-top">
+
+                <span class="case-number">
+                    CASE ${report.number}
+                </span>
+
+                <span class="badge ${badgeClass}">
+                    ${categoryLabel}
+                </span>
+
+            </div>
+
+            <h3>${report.title}</h3>
+
+            <p>
+                Fictional intelligence archive record.
+            </p>
+
+            <div class="open-link">
+                OPEN CASE FILE →
+            </div>
+
+        `;
+
+        return card;
+
+    }
+
+
+    // =====================================
+    // RENDER AND FILTER REPORTS
+    // =====================================
+
+    function renderReports() {
+
+        const search =
+            document.getElementById("searchInput")
+                .value.toLowerCase().trim();
+
+        const filter =
+            document.getElementById("divisionFilter")
+                .value;
+
+        const siaContainer =
+            document.getElementById("siaReports");
+
+        const lnxContainer =
+            document.getElementById("lnxReports");
+
+        siaContainer.replaceChildren();
+        lnxContainer.replaceChildren();
+
+        let siaCount = 0;
+        let lnxCount = 0;
+
+        reports.forEach(report => {
+
+            const matchesSearch =
+                report.number.includes(search) ||
+                report.title.toLowerCase().includes(search);
+
+            const matchesFilter =
+                filter === "all" ||
+                report.category === filter;
+
+            if (!matchesSearch || !matchesFilter) {
+                return;
+            }
+
+            const card = createReportCard(report);
+
+            if (report.category === "sia") {
+
+                siaContainer.appendChild(card);
+                siaCount++;
+
+            } else {
+
+                lnxContainer.appendChild(card);
+                lnxCount++;
+
+            }
+
+        });
+
+        document.getElementById("siaSection").hidden =
+            siaCount === 0;
+
+        document.getElementById("lnxSection").hidden =
+            lnxCount === 0;
+
+        document.getElementById("emptyMessage").hidden =
+            siaCount + lnxCount > 0;
+
+    }
+
+
+    // =====================================
+    // SEARCH EVENTS
+    // =====================================
+
+    document.getElementById("searchInput")
+        .addEventListener("input", renderReports);
+
+    document.getElementById("divisionFilter")
+        .addEventListener("change", renderReports);
+
+
+    // INITIAL LOAD
+
+    renderReports();
+
+</script>
+
+</body>
+</html>
