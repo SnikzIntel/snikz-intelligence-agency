@@ -83,6 +83,36 @@
             outline-offset: 3px;
         }
 
+        /* Password toggle wrapper */
+        .password-wrap {
+            position: relative;
+        }
+
+        .password-wrap input {
+            padding-right: 48px;
+        }
+
+        .toggle-pw {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            color: #b8cddd;
+            border: none;
+            padding: 6px 8px;
+            font-size: 16px;
+            font-weight: 400;
+            border-radius: 8px;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .toggle-pw:hover {
+            background: #1e3750;
+            color: #83f2dc;
+        }
+
         fieldset {
             border: 1px solid #34566d;
             border-radius: 12px;
@@ -103,7 +133,7 @@
             cursor: pointer;
         }
 
-        button {
+        button[type="submit"] {
             background: #83f2dc;
             color: #062326;
             border: none;
@@ -114,7 +144,7 @@
             cursor: pointer;
         }
 
-        button:hover {
+        button[type="submit"]:hover {
             background: #a6fff0;
         }
 
@@ -173,12 +203,14 @@
             All new agents begin with Level 1 clearance.
         </p>
 
-        <form id="signup">
+        <form id="signup" autocomplete="on">
 
             <label for="name">Agent Name</label>
 
             <input
                 id="name"
+                name="name"
+                autocomplete="name"
                 maxlength="60"
                 required
             >
@@ -187,30 +219,51 @@
 
             <input
                 id="email"
+                name="email"
                 type="email"
-                autocomplete="email"
+                autocomplete="username email"
                 required
             >
 
             <label for="password">Password</label>
 
-            <input
-                id="password"
-                type="password"
-                minlength="8"
-                autocomplete="new-password"
-                required
-            >
+            <div class="password-wrap">
+                <input
+                    id="password"
+                    name="password"
+                    type="password"
+                    minlength="8"
+                    autocomplete="new-password"
+                    required
+                >
+                <button
+                    type="button"
+                    class="toggle-pw"
+                    data-target="password"
+                    aria-label="Show password"
+                    aria-pressed="false"
+                >👁️</button>
+            </div>
 
             <label for="confirm">Confirm Password</label>
 
-            <input
-                id="confirm"
-                type="password"
-                minlength="8"
-                autocomplete="new-password"
-                required
-            >
+            <div class="password-wrap">
+                <input
+                    id="confirm"
+                    name="confirm"
+                    type="password"
+                    minlength="8"
+                    autocomplete="new-password"
+                    required
+                >
+                <button
+                    type="button"
+                    class="toggle-pw"
+                    data-target="confirm"
+                    aria-label="Show confirm password"
+                    aria-pressed="false"
+                >👁️</button>
+            </div>
 
             <fieldset>
 
@@ -245,6 +298,7 @@
 
                 <input
                     id="code"
+                    name="code"
                     type="text"
                     autocomplete="off"
                     maxlength="100"
@@ -292,6 +346,8 @@ const SUPABASE_URL =
 const SUPABASE_KEY =
     "sb_publishable_4BNx9QH-ux-czASkKtSADw_b3nEQDHQ";
 
+const REDIRECT_AFTER_LOGIN = "index.html"; // Change if your home/dashboard page has a different filename
+
 const supabase = createClient(
     SUPABASE_URL,
     SUPABASE_KEY
@@ -300,6 +356,59 @@ const supabase = createClient(
 const get = id => document.getElementById(id);
 
 const status = get("status");
+
+
+// SHOW / HIDE PASSWORD TOGGLES
+
+document.querySelectorAll(".toggle-pw").forEach(btn => {
+
+    btn.addEventListener("click", () => {
+
+        const input = get(btn.dataset.target);
+        const showing = input.type === "text";
+
+        input.type = showing ? "password" : "text";
+        btn.textContent = showing ? "👁️" : "🙈";
+        btn.setAttribute("aria-pressed", String(!showing));
+        btn.setAttribute(
+            "aria-label",
+            showing ? "Show password" : "Hide password"
+        );
+
+    });
+
+});
+
+
+// PROMPT BROWSER PASSWORD MANAGER TO SAVE CREDENTIALS
+
+async function promptSavePassword(email, password, name) {
+
+    if (
+        "PasswordCredential" in window &&
+        navigator.credentials &&
+        typeof navigator.credentials.store === "function"
+    ) {
+
+        try {
+
+            const cred = new PasswordCredential({
+                id: email,
+                password,
+                name
+            });
+
+            await navigator.credentials.store(cred);
+
+        } catch (err) {
+
+            console.warn("Could not prompt password manager:", err);
+
+        }
+
+    }
+
+}
 
 
 // SWITCH VERIFICATION METHODS
@@ -402,6 +511,8 @@ get("signup").addEventListener("submit", async event => {
 
             if (error) throw error;
 
+            await promptSavePassword(email, password, name);
+
             status.textContent =
                 "Registration submitted! Check your email.";
 
@@ -438,7 +549,10 @@ get("signup").addEventListener("submit", async event => {
                         email,
                         password,
                         code,
-                        captchaToken
+                        captchaToken,
+                        metadata: {
+                            display_name: name
+                        }
 
                     })
 
@@ -458,7 +572,36 @@ get("signup").addEventListener("submit", async event => {
             }
 
             status.textContent =
-                "Account approved! You can now sign in.";
+                "Account approved! Signing you in...";
+
+            // Save returned session (or fall back to password sign-in)
+            if (result.session?.access_token && result.session?.refresh_token) {
+
+                const { error: sessionError } =
+                    await supabase.auth.setSession({
+                        access_token: result.session.access_token,
+                        refresh_token: result.session.refresh_token
+                    });
+
+                if (sessionError) throw sessionError;
+
+            } else {
+
+                const { error: signInError } =
+                    await supabase.auth.signInWithPassword({
+                        email,
+                        password
+                    });
+
+                if (signInError) throw signInError;
+
+            }
+
+            // Prompt browser password manager to save the new login
+            await promptSavePassword(email, password, name);
+
+            // Redirect to the logged-in page (also helps trigger save prompts)
+            window.location.href = REDIRECT_AFTER_LOGIN;
 
         }
 
