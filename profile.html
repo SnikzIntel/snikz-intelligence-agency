@@ -348,7 +348,7 @@ const sb = createClient(
 
 const $ = (id) => document.getElementById(id);
 const meterEl = $('meter');
-const SEGMENTS = 10;
+const SEGMENTS = 5; // max clearance level
 
 // Build the clearance meter segments up front
 for (let i = 0; i < SEGMENTS; i++) meterEl.appendChild(document.createElement('i'));
@@ -480,9 +480,9 @@ if (!user) {
     roleChip.textContent = data.is_admin ? 'Administrator' : 'Agent';
     roleChip.classList.add(data.is_admin ? 'admin' : 'cyan');
 
-    // Clearance meter
+    // Clearance meter (1 segment per level, max 5)
     const level = Number(data.clearance) || 0;
-    $('clearanceText').textContent = 'Level ' + (data.clearance ?? '—');
+    $('clearanceText').textContent = 'Level ' + (data.clearance ?? '—') + ' / ' + SEGMENTS;
     const on = Math.max(0, Math.min(SEGMENTS, level));
     [...meterEl.children].forEach((seg, i) => {
       if (i < on) setTimeout(() => seg.classList.add('on'), 180 + i * 70);
