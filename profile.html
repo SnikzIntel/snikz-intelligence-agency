@@ -1,1 +1,506 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Profile | SIA</title><link rel="icon" type="image/png" href="favicon.png?v=7"><style>*,*:before,*:after{box-sizing:border-box}body{margin:0;background:#081321;color:#eff8ff;font:16px/1.55 system-ui}main{max-width:1050px;margin:auto;padding:35px 20px}.panel{background:#14273b;border:1px solid #426077;border-radius:16px;padding:22px;margin:20px 0}a{color:#83f2dc}input,select,textarea{display:block;width:100%;padding:12px;margin:8px 0 18px;background:#091726;border:1px solid #708ca0;border-radius:8px;color:white}button{background:#83f2dc;color:#07232a;border:0;border-radius:9px;padding:12px 18px;font-weight:700;cursor:pointer}button:disabled{opacity:.6}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:15px}.sia-logo{width:48px;height:48px;object-fit:contain;aspect-ratio:1;flex-shrink:0}#sia-nav{display:flex;flex-wrap:wrap;gap:15px;align-items:center;padding:12px 22px;background:#14273b;border-bottom:1px solid #426077}#sia-nav a{white-space:nowrap}#sia-nav img{width:48px;height:48px;object-fit:contain}label{display:block}#status{color:#ffd2ac}</style><script type="module" src="sia-header.js"></script></head><body><main><h1>Profile</h1><div class="panel"><p id="email"></p><p id="details">Loading...</p><button id="logout">Sign out</button></div></main><script type="module">import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';const sb=createClient('https://xoxfzevmtfaqiwfmwfhr.supabase.co','sb_publishable_4BNx9QH-ux-czASkKtSADw_b3nEQDHQ');const {data:{user}}=await sb.auth.getUser();if(!user){location.replace('login.html')}else{const {data,error}=await sb.from('staff_profiles').select('agent_name,rank,clearance,is_admin').eq('user_id',user.id).maybeSingle();document.getElementById('details').textContent=error?error.message:data?`${data.agent_name} | ${data.rank} | Level ${data.clearance} | ${data.is_admin?'Administrator':'Agent'}`:'Staff profile missing';document.getElementById('email').textContent=user.email;}document.getElementById('logout').onclick=async()=>{await sb.auth.signOut();location.href='login.html'};</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Profile | SIA</title>
+<link rel="icon" type="image/png" href="favicon.png?v=7">
+<style>
+  *, *:before, *:after { box-sizing: border-box; }
+  :root {
+    --bg: #060e18;
+    --panel: #14273b;
+    --panel-2: #0c1b2b;
+    --line: #426077;
+    --line-2: #708ca0;
+    --mint: #83f2dc;
+    --mint-dim: rgba(131, 242, 220, .18);
+    --warn: #ffd2ac;
+    --text: #eff8ff;
+    --muted: #8fa9bd;
+  }
+  html, body { min-height: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ── Animated backdrop ─────────────────────────────── */
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(900px 600px at 12% -10%, rgba(131, 242, 220, .13), transparent 60%),
+      radial-gradient(700px 500px at 105% 15%, rgba(58, 140, 255, .14), transparent 60%),
+      radial-gradient(800px 700px at 50% 120%, rgba(131, 242, 220, .08), transparent 60%),
+      linear-gradient(180deg, #060e18, #081321 40%, #060e18);
+    animation: drift 22s ease-in-out infinite alternate;
+    z-index: -2;
+  }
+  @keyframes drift { from { transform: scale(1) translate3d(0,0,0); } to { transform: scale(1.08) translate3d(0,-14px,0); } }
+
+  body::after {
+    content: "";
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(131, 242, 220, .045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(131, 242, 220, .045) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(circle at 50% 40%, black, transparent 78%);
+    -webkit-mask-image: radial-gradient(circle at 50% 40%, black, transparent 78%);
+    pointer-events: none;
+    z-index: -1;
+  }
+  #fx { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+
+  .scan {
+    position: fixed; inset: 0; pointer-events: none; z-index: 9;
+    background: repeating-linear-gradient(to bottom, rgba(255,255,255,.035) 0 1px, transparent 1px 3px);
+    mix-blend-mode: overlay;
+  }
+  .scan::after {
+    content: ""; position: absolute; left: 0; right: 0; height: 140px;
+    background: linear-gradient(to bottom, transparent, rgba(131, 242, 220, .10), transparent);
+    animation: sweep 7s linear infinite;
+  }
+  @keyframes sweep { from { top: -140px; } to { top: 100%; } }
+
+  main { max-width: 1050px; margin: auto; padding: 34px 20px 70px; position: relative; z-index: 1; }
+
+  /* ── Hero ──────────────────────────────────────────── */
+  .hero { padding: 10px 0 6px; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 9px;
+    font-size: 11px; letter-spacing: .28em; text-transform: uppercase;
+    color: var(--mint); font-weight: 700;
+    border: 1px solid var(--mint-dim); background: rgba(131, 242, 220, .06);
+    padding: 6px 12px; border-radius: 999px;
+    animation: fadeUp .7s both;
+  }
+  .eyebrow .dot {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--mint);
+    box-shadow: 0 0 10px var(--mint); animation: blink 1.6s infinite;
+  }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+
+  h1 {
+    margin: 16px 0 6px;
+    font-size: clamp(34px, 6.4vw, 62px);
+    line-height: .98;
+    letter-spacing: -.02em;
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+  .glitch {
+    position: relative;
+    display: inline-block;
+    animation: fadeUp .7s .08s both;
+    background: linear-gradient(100deg, #eff8ff 10%, var(--mint) 55%, #9fd0ff 95%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .glitch::before, .glitch::after {
+    content: attr(data-text);
+    position: absolute; inset: 0;
+    -webkit-background-clip: initial; background: none;
+    clip-path: inset(0 0 55% 0);
+    pointer-events: none;
+    opacity: 0;
+  }
+  .glitch::before { color: #ff5f8f; animation: glitch 6s infinite steps(1); }
+  .glitch::after  { color: #56e0ff; animation: glitch 6s .12s infinite steps(1); }
+  @keyframes glitch {
+    0%, 92%, 100% { opacity: 0; transform: none; }
+    93% { opacity: .85; transform: translate(-3px, 1px); clip-path: inset(0 0 62% 0); }
+    94% { opacity: .85; transform: translate(3px, -1px); clip-path: inset(48% 0 0 0); }
+    95% { opacity: .7;  transform: translate(-2px, 0); clip-path: inset(24% 0 40% 0); }
+    96% { opacity: 0; }
+  }
+  .sub { color: var(--muted); margin: 0 0 22px; font-size: 14px; letter-spacing: .04em; animation: fadeUp .7s .16s both; }
+
+  /* ── Panels ────────────────────────────────────────── */
+  .panel {
+    position: relative;
+    background: linear-gradient(160deg, rgba(20, 39, 59, .92), rgba(10, 24, 39, .92));
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 22px;
+    margin: 18px 0;
+    box-shadow: 0 20px 50px -30px rgba(0, 0, 0, .9), inset 0 1px 0 rgba(255, 255, 255, .04);
+    animation: fadeUp .6s both;
+  }
+  .panel::before, .panel::after {
+    content: ""; position: absolute; width: 16px; height: 16px;
+    border: 2px solid var(--mint); opacity: .55;
+  }
+  .panel::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; border-top-left-radius: 16px; }
+  .panel::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; border-bottom-right-radius: 16px; }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+  .label {
+    font-size: 10px; letter-spacing: .26em; text-transform: uppercase;
+    color: var(--muted); font-weight: 700; margin-bottom: 6px;
+  }
+
+  /* ── ID card ───────────────────────────────────────── */
+  .idcard {
+    display: grid; grid-template-columns: auto 1fr; gap: 22px; align-items: center;
+    overflow: hidden;
+    transition: transform .18s ease;
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+  .idcard .sheen {
+    position: absolute; inset: 0;
+    background: linear-gradient(115deg, transparent 30%, rgba(131, 242, 220, .10) 48%, transparent 62%);
+    transform: translateX(-100%);
+    animation: sheen 5.5s ease-in-out infinite 1s;
+    pointer-events: none;
+  }
+  @keyframes sheen { 0%, 60% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+
+  .ring { position: relative; width: 116px; height: 116px; display: grid; place-items: center; }
+  .ring-spin {
+    position: absolute; inset: 0; border-radius: 50%;
+    border: 2px dashed rgba(131, 242, 220, .35);
+    animation: spin 14s linear infinite;
+  }
+  .ring-spin.rev {
+    inset: -9px; border: 2px solid transparent;
+    border-top-color: var(--mint); border-right-color: rgba(131, 242, 220, .35);
+    animation: spin 3.4s linear infinite reverse;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .avatar {
+    width: 78px; height: 78px; border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: 30px; font-weight: 800; letter-spacing: .02em;
+    color: #06222a;
+    background: radial-gradient(circle at 30% 25%, #b6fff0, #83f2dc 45%, #3bb4a4);
+    box-shadow: 0 0 0 4px rgba(131, 242, 220, .14), 0 0 34px rgba(131, 242, 220, .45);
+    animation: pulse 3.2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 4px rgba(131, 242, 220, .14), 0 0 30px rgba(131, 242, 220, .38); }
+    50%      { box-shadow: 0 0 0 4px rgba(131, 242, 220, .22), 0 0 52px rgba(131, 242, 220, .62); }
+  }
+
+  .name {
+    font-size: clamp(24px, 4.2vw, 38px); font-weight: 800; line-height: 1.1;
+    letter-spacing: -.01em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    text-wrap: balance;
+  }
+  .name.loading { color: var(--muted); }
+  .rank { color: var(--mint); font-size: 14px; letter-spacing: .16em; text-transform: uppercase; font-weight: 700; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 16px; }
+  .chip {
+    font-size: 11px; letter-spacing: .16em; text-transform: uppercase; font-weight: 700;
+    padding: 5px 11px; border-radius: 999px;
+    border: 1px solid var(--line-2); color: var(--text); background: rgba(112, 140, 160, .12);
+  }
+  .chip.cyan { border-color: rgba(131, 242, 220, .5); color: var(--mint); background: rgba(131, 242, 220, .09); }
+  .chip.admin { border-color: #ffb347; color: #ffd08a; background: rgba(255, 179, 71, .12); }
+
+  .meter-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 10px; letter-spacing: .24em; text-transform: uppercase; color: var(--muted); font-weight: 700;
+  }
+  .meter-head b { color: var(--text); letter-spacing: .14em; }
+  .meter { display: flex; gap: 5px; margin-top: 8px; }
+  .meter i {
+    flex: 1; height: 12px; border-radius: 3px;
+    background: rgba(112, 140, 160, .22);
+    border: 1px solid rgba(112, 140, 160, .35);
+    transition: background .4s, box-shadow .4s, border-color .4s;
+  }
+  .meter i.on {
+    background: linear-gradient(180deg, #b6fff0, var(--mint));
+    border-color: var(--mint);
+    box-shadow: 0 0 12px rgba(131, 242, 220, .55);
+  }
+
+  /* ── Info grid ─────────────────────────────────────── */
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 15px; margin: 18px 0; }
+  .grid .panel { margin: 0; padding: 18px; }
+  .grid .panel:nth-child(1) { animation-delay: .10s; }
+  .grid .panel:nth-child(2) { animation-delay: .16s; }
+  .grid .panel:nth-child(3) { animation-delay: .22s; }
+  .value { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+  .value.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13.5px; letter-spacing: .01em; }
+  #statuswarn { color: var(--warn); }
+
+  /* ── Actions ───────────────────────────────────────── */
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 22px; animation: fadeUp .6s .28s both; }
+  button {
+    position: relative; overflow: hidden;
+    background: var(--mint); color: #07232a;
+    border: 0; border-radius: 10px;
+    padding: 13px 22px; font: inherit; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+    cursor: pointer;
+    transition: transform .15s ease, box-shadow .2s ease, filter .2s;
+    box-shadow: 0 10px 30px -12px rgba(131, 242, 220, .8);
+  }
+  button:hover { transform: translateY(-2px); filter: brightness(1.06); box-shadow: 0 16px 36px -12px rgba(131, 242, 220, .95); }
+  button:active { transform: translateY(0) scale(.98); }
+  button:disabled { opacity: .6; cursor: default; transform: none; }
+  button::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, .55) 50%, transparent 65%);
+    transform: translateX(-120%);
+    transition: transform .6s ease;
+  }
+  button:hover::after { transform: translateX(120%); }
+  .foot { color: var(--muted); font-size: 12px; letter-spacing: .06em; }
+  .foot code { color: var(--mint); font-size: 12px; }
+
+  a { color: var(--mint); }
+
+  /* Header injected by sia-header.js stays usable */
+  #sia-nav {
+    display: flex; flex-wrap: wrap; gap: 15px; align-items: center;
+    padding: 12px 22px; background: rgba(20, 39, 59, .92);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(8px);
+    position: sticky; top: 0; z-index: 5;
+  }
+  #sia-nav a { white-space: nowrap; text-decoration: none; transition: color .15s; }
+  #sia-nav a:hover { color: #fff; }
+  #sia-nav img { width: 48px; height: 48px; object-fit: contain; }
+  .sia-logo { width: 48px; height: 48px; object-fit: contain; aspect-ratio: 1; flex-shrink: 0; }
+
+  @media (max-width: 620px) {
+    .idcard { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+    .chips { justify-content: center; }
+    .ring { width: 104px; height: 104px; }
+    .avatar { width: 70px; height: 70px; font-size: 26px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *:before, *:after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+  }
+</style>
+<script type="module" src="sia-header.js"></script>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="scan" aria-hidden="true"></div>
+
+<main>
+  <div class="hero">
+    <div class="eyebrow"><span class="dot"></span> Secure Clearance Portal · SIA</div>
+    <h1><span class="glitch" data-text="Operative Profile">Operative Profile</span></h1>
+    <p class="sub">Identity verification · clearance check · session overview</p>
+  </div>
+
+  <section class="panel idcard" id="idcard">
+    <div class="sheen" aria-hidden="true"></div>
+    <div class="ring" aria-hidden="true">
+      <div class="ring-spin"></div>
+      <div class="ring-spin rev"></div>
+      <div class="avatar" id="avatar">?</div>
+    </div>
+    <div class="who">
+      <div class="label">Designation</div>
+      <div class="name loading" id="agentName">Standby…</div>
+      <div class="rank" id="agentRank">Retrieving credentials</div>
+      <div class="chips">
+        <span class="chip cyan" id="statusChip">AUTHENTICATING</span>
+        <span class="chip" id="roleChip">—</span>
+      </div>
+      <div class="meter-head"><span>Clearance</span><b id="clearanceText">Level —</b></div>
+      <div class="meter" id="meter"></div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <div class="panel">
+      <div class="label">Linked Channel</div>
+      <div class="value mono" id="email">—</div>
+    </div>
+    <div class="panel">
+      <div class="label">Session</div>
+      <div class="value" id="since">—</div>
+    </div>
+    <div class="panel">
+      <div class="label">Status</div>
+      <div class="value" id="details">Loading…</div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button id="logout">Sign out</button>
+    <span class="foot">SIA personnel system · <code>profile.html</code></span>
+  </div>
+</main>
+
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+const sb = createClient(
+  'https://xoxfzevmtfaqiwfmwfhr.supabase.co',
+  'sb_publishable_4BNx9QH-ux-czASkKtSADw_b3nEQDHQ'
+);
+
+const $ = (id) => document.getElementById(id);
+const meterEl = $('meter');
+const SEGMENTS = 10;
+
+// Build the clearance meter segments up front
+for (let i = 0; i < SEGMENTS; i++) meterEl.appendChild(document.createElement('i'));
+
+/* ── Ambient particle field ─────────────────────────── */
+(function particles() {
+  const canvas = $('fx');
+  const ctx = canvas.getContext('2d');
+  const dots = [];
+  let w, h, dpr;
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = canvas.width = innerWidth * dpr;
+    h = canvas.height = innerHeight * dpr;
+    canvas.style.width = innerWidth + 'px';
+    canvas.style.height = innerHeight + 'px';
+  }
+  resize();
+  addEventListener('resize', resize);
+
+  const COUNT = 46;
+  for (let i = 0; i < COUNT; i++) {
+    dots.push({
+      x: Math.random(),
+      y: Math.random(),
+      r: 0.6 + Math.random() * 1.8,
+      vx: (Math.random() - 0.5) * 0.00016,
+      vy: (Math.random() - 0.5) * 0.00016,
+      a: 0.25 + Math.random() * 0.5
+    });
+  }
+
+  function tick() {
+    ctx.clearRect(0, 0, w, h);
+    for (const d of dots) {
+      d.x += d.vx; d.y += d.vy;
+      if (d.x < 0 || d.x > 1) d.vx *= -1;
+      if (d.y < 0 || d.y > 1) d.vy *= -1;
+
+      const px = d.x * w, py = d.y * h;
+      ctx.beginPath();
+      ctx.arc(px, py, d.r * dpr, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(131,242,220,${d.a})`;
+      ctx.shadowColor = 'rgba(131,242,220,.9)';
+      ctx.shadowBlur = 10 * dpr;
+      ctx.fill();
+    }
+    // faint constellation lines
+    ctx.shadowBlur = 0;
+    ctx.lineWidth = dpr * 0.5;
+    for (let i = 0; i < dots.length; i++) {
+      for (let j = i + 1; j < dots.length; j++) {
+        const dx = (dots[i].x - dots[j].x) * w;
+        const dy = (dots[i].y - dots[j].y) * h;
+        const dist = Math.hypot(dx, dy);
+        const max = Math.min(w, h) * 0.16;
+        if (dist < max) {
+          ctx.strokeStyle = `rgba(131,242,220,${0.10 * (1 - dist / max)})`;
+          ctx.beginPath();
+          ctx.moveTo(dots[i].x * w, dots[i].y * h);
+          ctx.lineTo(dots[j].x * w, dots[j].y * h);
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) tick();
+})();
+
+/* ── Subtle 3D tilt on the ID card ──────────────────── */
+(function tilt() {
+  const card = $('idcard');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  card.addEventListener('pointermove', (e) => {
+    const r = card.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width - 0.5;
+    const py = (e.clientY - r.top) / r.height - 0.5;
+    card.style.transform = `perspective(900px) rotateY(${px * 5}deg) rotateX(${-py * 4}deg)`;
+  });
+  card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+})();
+
+/* ── Auth + profile ─────────────────────────────────── */
+let user = null;
+try {
+  const { data } = await sb.auth.getUser();
+  user = data.user;
+} catch (e) {
+  user = null;
+}
+
+if (!user) {
+  location.replace('login.html');
+} else {
+  $('email').textContent = user.email || '—';
+  $('since').textContent = user.created_at
+    ? 'Active since ' + new Date(user.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
+    : 'Active';
+
+  const { data, error } = await sb.from('staff_profiles')
+    .select('agent_name,rank,clearance,is_admin')
+    .eq('user_id', user.id)
+    .maybeSingle();
+
+  if (error) {
+    $('details').textContent = error.message;
+    $('agentName').textContent = 'Access Error';
+    $('agentName').classList.remove('loading');
+    $('agentRank').textContent = 'Profile could not be retrieved';
+    $('statusChip').textContent = 'ERROR';
+  } else if (!data) {
+    $('details').textContent = 'Staff profile missing';
+    $('agentName').textContent = 'Unregistered';
+    $('agentName').classList.remove('loading');
+    $('agentRank').textContent = 'No personnel record on file';
+    $('statusChip').textContent = 'NO RECORD';
+  } else {
+    // Fill the ID card
+    const name = data.agent_name || 'Unknown Operative';
+    $('agentName').textContent = name;
+    $('agentName').classList.remove('loading');
+    $('avatar').textContent = name.trim().charAt(0).toUpperCase() || '?';
+    $('agentRank').textContent = data.rank || 'Unranked';
+
+    $('statusChip').textContent = 'VERIFIED';
+    const roleChip = $('roleChip');
+    roleChip.textContent = data.is_admin ? 'Administrator' : 'Agent';
+    roleChip.classList.add(data.is_admin ? 'admin' : 'cyan');
+
+    // Clearance meter
+    const level = Number(data.clearance) || 0;
+    $('clearanceText').textContent = 'Level ' + (data.clearance ?? '—');
+    const on = Math.max(0, Math.min(SEGMENTS, level));
+    [...meterEl.children].forEach((seg, i) => {
+      if (i < on) setTimeout(() => seg.classList.add('on'), 180 + i * 70);
+    });
+
+    // Keep the original summary line too
+    $('details').textContent =
+      `${name} | ${data.rank} | Level ${data.clearance} | ${data.is_admin ? 'Administrator' : 'Agent'}`;
+  }
+}
+
+/* ── Sign out ───────────────────────────────────────── */
+$('logout').onclick = async () => {
+  $('logout').disabled = true;
+  $('logout').textContent = 'Signing out…';
+  await sb.auth.signOut();
+  location.href = 'login.html';
+};
+</script>
+</body>
+</html>
