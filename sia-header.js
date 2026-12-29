@@ -7,6 +7,7 @@
 
 import { createClient } from
     "https://esm.sh/@supabase/supabase-js@2";
+import "./site-broadcast.js";
 
 const SUPABASE_URL =
     "https://xoxfzevmtfaqiwfmwfhr.supabase.co";
@@ -454,7 +455,6 @@ async function checkAuthentication(authButton) {
     }
 
 }
-
 
 // ==========================================
 // INITIALISE HEADER

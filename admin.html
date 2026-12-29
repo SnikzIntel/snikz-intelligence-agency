@@ -69,7 +69,7 @@ label {
     margin-bottom: 8px;
 }
 
-input, select {
+input, select, textarea {
     display: block;
     width: 100%;
     min-width: 0;
@@ -80,6 +80,10 @@ input, select {
     border: 1px solid #718da1;
     border-radius: 10px;
     font: inherit;
+}
+
+textarea {
+    resize: vertical;
 }
 
 input[type="checkbox"] {
@@ -197,6 +201,21 @@ Checking administrator permissions...
 </div>
 
 <div id="adminControls" hidden>
+
+<section class="panel">
+    <h2>📢 Site-wide Broadcast</h2>
+    <p>Publish a message that appears for every signed-in agent across the site.</p>
+    <form id="broadcastForm">
+        <label for="broadcastMessage">Broadcast Message</label>
+        <textarea id="broadcastMessage" rows="4" maxlength="1000"
+                  placeholder="Write an announcement for all agents..." required></textarea>
+        <button id="publishBroadcast" type="submit">Publish Broadcast</button>
+        <button id="clearBroadcast" class="danger" type="button" hidden>
+            End Broadcast
+        </button>
+    </form>
+    <p id="broadcastStatus" role="status" aria-live="polite"></p>
+</section>
 
 <section class="panel">
     <h2>👥 Personnel Management</h2>
@@ -321,6 +340,7 @@ async function initialiseAdmin() {
         get('adminControls').hidden = false;
         status.textContent = 'Administrator access verified.';
 
+        await loadBroadcast();
         await loadAgents();
         await loadDivisions();
         await loadCodes();
@@ -330,6 +350,86 @@ async function initialiseAdmin() {
             'Unable to load administration: ' + error.message;
     }
 }
+
+// ==========================================
+// SITE-WIDE BROADCAST MANAGEMENT
+// ==========================================
+
+async function loadBroadcast() {
+    const broadcastStatus = get('broadcastStatus');
+    const { data, error } = await sb
+        .from('sia_site_broadcasts')
+        .select('message')
+        .eq('id', 1)
+        .maybeSingle();
+
+    if (error) {
+        broadcastStatus.textContent = error.message;
+        return;
+    }
+
+    get('broadcastMessage').value = data?.message || '';
+    get('clearBroadcast').hidden = !data;
+    broadcastStatus.textContent = data
+        ? 'A broadcast is currently live.'
+        : 'No broadcast is currently active.';
+}
+
+get('broadcastForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    const button = get('publishBroadcast');
+    const message = get('broadcastMessage').value.trim();
+
+    if (!message) {
+        get('broadcastStatus').textContent = 'Enter a message before publishing.';
+        return;
+    }
+
+    button.disabled = true;
+    get('broadcastStatus').textContent = 'Publishing broadcast...';
+
+    try {
+        const { data: { user }, error: authError } = await sb.auth.getUser();
+        if (authError || !user) {
+            throw new Error(authError?.message || 'Sign in again to publish a broadcast.');
+        }
+
+        const { error } = await sb.from('sia_site_broadcasts').upsert({
+            id: 1,
+            message,
+            published_by: user.id,
+            published_at: new Date().toISOString()
+        });
+
+        if (error) throw error;
+        await loadBroadcast();
+    } catch (error) {
+        get('broadcastStatus').textContent = error.message;
+    } finally {
+        button.disabled = false;
+    }
+});
+
+get('clearBroadcast').addEventListener('click', async () => {
+    const button = get('clearBroadcast');
+    button.disabled = true;
+    get('broadcastStatus').textContent = 'Ending broadcast...';
+
+    try {
+        const { error } = await sb
+            .from('sia_site_broadcasts')
+            .delete()
+            .eq('id', 1);
+
+        if (error) throw error;
+        get('broadcastMessage').value = '';
+        await loadBroadcast();
+    } catch (error) {
+        get('broadcastStatus').textContent = error.message;
+    } finally {
+        button.disabled = false;
+    }
+});
 
 // ==========================================
 // PERSONNEL MANAGEMENT
