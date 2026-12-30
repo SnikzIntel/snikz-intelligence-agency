@@ -1,1 +1,945 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LNX Industries | SIA</title><link rel="icon" type="image/png" href="favicon.png?v=7"><style>*,*:before,*:after{box-sizing:border-box}body{margin:0;background:#081321;color:#eff8ff;font:16px/1.55 system-ui}main{max-width:1050px;margin:auto;padding:35px 20px}.panel{background:#14273b;border:1px solid #426077;border-radius:16px;padding:22px;margin:20px 0}a{color:#83f2dc}input,select,textarea{display:block;width:100%;padding:12px;margin:8px 0 18px;background:#091726;border:1px solid #708ca0;border-radius:8px;color:white}button{background:#83f2dc;color:#07232a;border:0;border-radius:9px;padding:12px 18px;font-weight:700;cursor:pointer}button:disabled{opacity:.6}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:15px}.sia-logo{width:48px;height:48px;object-fit:contain;aspect-ratio:1;flex-shrink:0}#sia-nav{display:flex;flex-wrap:wrap;gap:15px;align-items:center;padding:12px 22px;background:#14273b;border-bottom:1px solid #426077}#sia-nav a{white-space:nowrap}#sia-nav img{width:48px;height:48px;object-fit:contain}label{display:block}#status{color:#ffd2ac}</style><script type="module" src="sia-header.js"></script></head><body><main><h1>LNX Industries</h1><p>Fictional anomalous research partner of SIA.</p><a href="reports.html">View case archive</a></main></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07111f">
+  <meta name="description" content="LNX Industries — SIA's strategic partner for anomalous systems research and containment engineering.">
+  <title>LNX Industries | SIA</title>
+  <link rel="icon" type="image/png" href="favicon.png?v=11">
+  <script type="module" src="sia-header.js"></script>
+  <style>
+    :root {
+      --ink: #07111f;
+      --ink-2: #0a1828;
+      --panel: rgba(16, 36, 56, 0.82);
+      --line: rgba(127, 231, 215, 0.16);
+      --line-strong: rgba(127, 231, 215, 0.38);
+      --cyan: #82f3df;
+      --cyan-2: #54bdaa;
+      --amber: #ffbf69;
+      --white: #edf8ff;
+      --muted: #a6bacc;
+      --danger: #ff7f91;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 78% 8%, rgba(39, 125, 128, 0.16), transparent 28rem),
+        radial-gradient(circle at 12% 72%, rgba(39, 79, 135, 0.14), transparent 32rem),
+        var(--ink);
+      color: var(--white);
+      font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+      line-height: 1.55;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(130, 243, 223, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(130, 243, 223, 0.025) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: linear-gradient(to bottom, black, transparent 85%);
+    }
+
+    a { color: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+
+    .shell {
+      width: min(1380px, calc(100% - 48px));
+      margin-inline: auto;
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0;
+      color: var(--cyan);
+      font-size: 11px;
+      font-weight: 850;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 28px;
+      height: 1px;
+      background: var(--cyan);
+      box-shadow: 0 0 12px var(--cyan);
+    }
+
+    .hero {
+      position: relative;
+      min-height: 650px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(420px, 0.92fr);
+      align-items: center;
+      gap: 40px;
+      padding: 64px 0 52px;
+      overflow: hidden;
+    }
+
+    .hero-copy { position: relative; z-index: 3; }
+
+    .hero h1 {
+      max-width: 760px;
+      margin: 20px 0 22px;
+      font-size: clamp(58px, 7.2vw, 104px);
+      line-height: 0.88;
+      letter-spacing: -0.07em;
+      text-wrap: balance;
+    }
+
+    .hero h1 span {
+      display: block;
+      color: var(--cyan);
+      text-shadow: 0 0 38px rgba(130, 243, 223, 0.16);
+    }
+
+    .hero-lede {
+      max-width: 590px;
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(17px, 2vw, 20px);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 32px;
+    }
+
+    .btn {
+      min-height: 50px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px 18px;
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      background: rgba(16, 36, 56, 0.72);
+      color: var(--white);
+      font-size: 13px;
+      font-weight: 800;
+      text-decoration: none;
+      transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-3px);
+      border-color: var(--cyan);
+      background: rgba(30, 69, 84, 0.9);
+    }
+
+    .btn-primary {
+      border-color: var(--cyan);
+      background: var(--cyan);
+      color: #07161a;
+      box-shadow: 0 12px 40px rgba(130, 243, 223, 0.12);
+    }
+
+    .btn-primary:hover {
+      background: #a0f8e8;
+      color: #07161a;
+    }
+
+    .btn-arrow { font-size: 18px; line-height: 1; }
+
+    .visual {
+      position: relative;
+      min-height: 520px;
+      display: grid;
+      place-items: center;
+      isolation: isolate;
+    }
+
+    .visual::before,
+    .visual::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .visual::before {
+      width: 470px;
+      aspect-ratio: 1;
+      border: 1px solid var(--line);
+      box-shadow:
+        inset 0 0 70px rgba(130, 243, 223, 0.025),
+        0 0 80px rgba(130, 243, 223, 0.035);
+      animation: breathe 5s ease-in-out infinite;
+    }
+
+    .visual::after {
+      width: 365px;
+      aspect-ratio: 1;
+      border: 1px dashed rgba(130, 243, 223, 0.22);
+      animation: rotate 32s linear infinite;
+    }
+
+    .orbit {
+      position: absolute;
+      width: 510px;
+      aspect-ratio: 1;
+      border: 1px solid rgba(130, 243, 223, 0.09);
+      border-radius: 50%;
+      animation: rotate 24s linear infinite reverse;
+      z-index: -1;
+    }
+
+    .orbit::before,
+    .orbit::after {
+      content: "";
+      position: absolute;
+      width: 10px;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 18px var(--cyan);
+    }
+
+    .orbit::before { left: 48px; top: 75px; }
+    .orbit::after { right: 28px; bottom: 118px; width: 6px; }
+
+    .core {
+      position: relative;
+      width: 300px;
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      border: 1px solid rgba(130, 243, 223, 0.44);
+      background:
+        radial-gradient(circle, rgba(130, 243, 223, 0.11) 0 8%, transparent 9%),
+        radial-gradient(circle, rgba(12, 42, 49, 0.94) 0 48%, rgba(12, 29, 43, 0.96) 49% 68%, transparent 69%);
+      box-shadow:
+        inset 0 0 60px rgba(130, 243, 223, 0.08),
+        0 0 55px rgba(130, 243, 223, 0.08);
+    }
+
+    .core::before,
+    .core::after {
+      content: "";
+      position: absolute;
+      inset: 54px;
+      border: 1px solid rgba(130, 243, 223, 0.26);
+      transform: rotate(45deg);
+    }
+
+    .core::after {
+      inset: 82px;
+      border-radius: 50%;
+      transform: none;
+      border-style: dashed;
+      animation: rotate 12s linear infinite;
+    }
+
+    .core-mark {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      place-items: center;
+      width: 112px;
+      aspect-ratio: 1;
+      border: 1px solid var(--cyan);
+      border-radius: 50%;
+      background: #091923;
+      box-shadow: 0 0 30px rgba(130, 243, 223, 0.14);
+    }
+
+    .core-mark svg { width: 66px; height: 66px; }
+
+    .data-tag {
+      position: absolute;
+      z-index: 4;
+      min-width: 160px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(7, 17, 31, 0.88);
+      backdrop-filter: blur(10px);
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .data-tag strong {
+      display: block;
+      margin-top: 3px;
+      color: var(--cyan);
+      font-size: 12px;
+    }
+
+    .tag-a { left: -5px; top: 98px; }
+    .tag-b { right: -10px; bottom: 105px; }
+
+    .signal-bars {
+      height: 26px;
+      display: inline-flex;
+      align-items: end;
+      gap: 3px;
+      margin-top: 4px;
+    }
+
+    .signal-bars i {
+      width: 3px;
+      background: var(--cyan);
+      box-shadow: 0 0 7px rgba(130, 243, 223, 0.5);
+      animation: bars 1.8s ease-in-out infinite alternate;
+    }
+
+    .signal-bars i:nth-child(1) { height: 30%; }
+    .signal-bars i:nth-child(2) { height: 55%; animation-delay: -0.4s; }
+    .signal-bars i:nth-child(3) { height: 90%; animation-delay: -1.1s; }
+    .signal-bars i:nth-child(4) { height: 68%; animation-delay: -0.7s; }
+    .signal-bars i:nth-child(5) { height: 100%; animation-delay: -1.4s; }
+
+    .ticker {
+      border-block: 1px solid var(--line);
+      background: rgba(10, 24, 40, 0.64);
+      overflow: hidden;
+    }
+
+    .ticker-track {
+      width: max-content;
+      display: flex;
+      align-items: center;
+      animation: ticker 30s linear infinite;
+    }
+
+    .ticker-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 58px;
+      padding: 0 28px;
+      border-right: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 11px;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 12px var(--cyan);
+    }
+
+    .status-dot.amber { background: var(--amber); box-shadow: 0 0 12px var(--amber); }
+
+    main { padding-bottom: 80px; }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 24px;
+      margin: 82px 0 28px;
+    }
+
+    .section-head h2 {
+      margin: 10px 0 0;
+      font-size: clamp(34px, 5vw, 58px);
+      line-height: 1;
+      letter-spacing: -0.045em;
+    }
+
+    .section-index {
+      color: var(--cyan);
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 12px;
+    }
+
+    .capabilities {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 16px;
+    }
+
+    .cap-card {
+      position: relative;
+      min-height: 260px;
+      grid-column: span 4;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgba(20, 43, 63, 0.92), rgba(10, 24, 40, 0.92));
+      padding: 25px;
+      transition: transform 220ms ease, border-color 220ms ease;
+    }
+
+    .cap-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--line-strong);
+    }
+
+    .cap-card.featured {
+      grid-column: span 8;
+      min-height: 260px;
+      background:
+        linear-gradient(100deg, rgba(13, 44, 55, 0.96), rgba(10, 24, 40, 0.76)),
+        radial-gradient(circle at 85% 30%, rgba(130, 243, 223, 0.2), transparent 13rem);
+    }
+
+    .cap-card.featured::after {
+      content: "";
+      position: absolute;
+      right: 7%;
+      bottom: -95px;
+      width: 280px;
+      aspect-ratio: 1;
+      border: 1px solid rgba(130, 243, 223, 0.14);
+      border-radius: 50%;
+      box-shadow:
+        0 0 0 34px rgba(130, 243, 223, 0.025),
+        0 0 0 68px rgba(130, 243, 223, 0.018);
+    }
+
+    .card-number {
+      color: rgba(130, 243, 223, 0.54);
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 11px;
+    }
+
+    .cap-card h3 {
+      max-width: 430px;
+      margin: 48px 0 10px;
+      font-size: clamp(22px, 3vw, 32px);
+      line-height: 1.05;
+      letter-spacing: -0.035em;
+    }
+
+    .cap-card p {
+      max-width: 430px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .mission-grid {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 16px;
+    }
+
+    .console,
+    .brief {
+      min-height: 380px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(10, 24, 40, 0.88);
+    }
+
+    .console { overflow: hidden; }
+
+    .console-bar {
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+    }
+
+    .console-lights { display: flex; gap: 6px; }
+    .console-lights i { width: 6px; height: 6px; border-radius: 50%; background: var(--cyan); }
+    .console-lights i:nth-child(2) { background: var(--amber); }
+    .console-lights i:nth-child(3) { background: var(--danger); }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 170px 1fr;
+      min-height: 332px;
+    }
+
+    .tab-list {
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--line);
+    }
+
+    .tab-button {
+      flex: 1;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: left;
+      padding: 16px;
+    }
+
+    .tab-button:last-child { border-bottom: 0; }
+
+    .tab-button:hover,
+    .tab-button.active {
+      background: rgba(130, 243, 223, 0.07);
+      color: var(--cyan);
+      box-shadow: inset 3px 0 0 var(--cyan);
+    }
+
+    .tab-panel {
+      display: none;
+      padding: 34px;
+    }
+
+    .tab-panel.active { display: block; }
+
+    .tab-panel code {
+      color: var(--cyan);
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 12px;
+    }
+
+    .tab-panel h3 {
+      margin: 18px 0 12px;
+      font-size: 32px;
+      line-height: 1.05;
+    }
+
+    .tab-panel p {
+      max-width: 520px;
+      color: var(--muted);
+    }
+
+    .readout {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 28px;
+    }
+
+    .readout div {
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .readout strong {
+      display: block;
+      margin-top: 4px;
+      color: var(--cyan);
+      font-size: 15px;
+    }
+
+    .brief {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 28px;
+      background:
+        linear-gradient(145deg, rgba(24, 61, 70, 0.75), rgba(10, 24, 40, 0.94));
+    }
+
+    .brief::before {
+      content: "SIA-LNX";
+      position: absolute;
+      right: 22px;
+      top: 18px;
+      color: rgba(130, 243, 223, 0.24);
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 10px;
+      letter-spacing: 0.16em;
+    }
+
+    .brief h3 {
+      max-width: 390px;
+      margin: 28px 0 12px;
+      font-size: clamp(30px, 4vw, 44px);
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+
+    .brief p { max-width: 430px; color: var(--muted); }
+
+    .brief-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .brief-meta span {
+      padding: 7px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--cyan);
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 9px;
+      letter-spacing: 0.08em;
+    }
+
+    .archive-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .archive-card {
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(16, 36, 56, 0.72);
+      text-decoration: none;
+      transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+    }
+
+    .archive-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--line-strong);
+      background: rgba(20, 48, 68, 0.88);
+    }
+
+    .archive-card small {
+      color: var(--cyan);
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 10px;
+    }
+
+    .archive-card h3 {
+      margin: 18px 0 8px;
+      font-size: 22px;
+      line-height: 1.12;
+    }
+
+    .archive-card p { margin: 0; color: var(--muted); font-size: 13px; }
+
+    .archive-link {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      color: var(--cyan);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      background: rgba(7, 17, 31, 0.72);
+    }
+
+    .footer-inner {
+      min-height: 100px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .footer-inner a {
+      color: var(--cyan);
+      text-decoration: none;
+    }
+
+    @keyframes rotate { to { transform: rotate(360deg); } }
+    @keyframes breathe { 50% { transform: scale(1.025); opacity: 0.72; } }
+    @keyframes bars { to { height: 25%; } }
+    @keyframes ticker { to { transform: translateX(-50%); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+    }
+
+    @media (max-width: 980px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding-top: 58px;
+      }
+      .hero-copy { max-width: 760px; }
+      .visual { min-height: 470px; }
+      .mission-grid { grid-template-columns: 1fr; }
+      .brief { min-height: 320px; }
+    }
+
+    @media (max-width: 760px) {
+      .shell { width: min(100% - 32px, 1380px); }
+      .hero { min-height: auto; gap: 20px; }
+      .hero h1 { font-size: clamp(52px, 18vw, 78px); }
+      .visual { min-height: 420px; transform: scale(0.88); margin-inline: -30px; }
+      .cap-card,
+      .cap-card.featured { grid-column: span 12; }
+      .archive-strip { grid-template-columns: 1fr; }
+      .section-head { align-items: start; }
+      .tabs { grid-template-columns: 110px 1fr; }
+      .tab-panel { padding: 24px 18px; }
+      .readout { grid-template-columns: 1fr; }
+      .footer-inner { flex-direction: column; justify-content: center; text-align: center; }
+    }
+
+    @media (max-width: 520px) {
+      .hero-actions { display: grid; }
+      .btn { width: 100%; }
+      .visual { width: 110%; min-height: 390px; transform: scale(0.76); margin: -25px -5%; }
+      .tag-a { left: 20px; }
+      .tag-b { right: 10px; }
+      .tabs { grid-template-columns: 1fr; }
+      .tab-list {
+        flex-direction: row;
+        overflow-x: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .tab-button {
+        min-width: 115px;
+        border-right: 1px solid var(--line);
+        border-bottom: 0;
+        text-align: center;
+      }
+      .tab-button.active { box-shadow: inset 0 -3px 0 var(--cyan); }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="hero shell" aria-labelledby="lnx-title">
+      <div class="hero-copy">
+        <p class="eyebrow">SIA strategic partnership</p>
+        <h1 id="lnx-title">LNX <span>Industries</span></h1>
+        <p class="hero-lede">Engineering clarity at the edge of the impossible. LNX develops advanced containment systems for the SIA's highest-risk operations.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#capabilities">Explore capabilities <span class="btn-arrow">→</span></a>
+          <a class="btn" href="#archive">Open field archive <span class="btn-arrow">↗</span></a>
+        </div>
+      </div>
+
+      <div class="visual" aria-label="LNX systems signal visualization">
+        <div class="orbit"></div>
+        <div class="core">
+          <div class="core-mark" aria-hidden="true">
+            <svg viewBox="0 0 100 100" fill="none">
+              <path d="M50 8L79 24V57L50 74L21 57V24L50 8Z" stroke="#82F3DF" stroke-width="3"/>
+              <path d="M50 8V74M21 24L79 57M79 24L21 57" stroke="#82F3DF" stroke-width="2" opacity=".7"/>
+              <circle cx="50" cy="41" r="9" fill="#82F3DF"/>
+              <path d="M36 83H64" stroke="#82F3DF" stroke-width="3"/>
+            </svg>
+          </div>
+        </div>
+        <div class="data-tag tag-a">SYSTEM STATE<strong>LINKED / STABLE</strong></div>
+        <div class="data-tag tag-b">ANOMALOUS BAND
+          <span class="signal-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="ticker" aria-label="LNX live status">
+    <div class="ticker-track">
+      <div class="ticker-item"><span class="status-dot"></span> All research sectors synchronized</div>
+      <div class="ticker-item"><span class="status-dot"></span> Containment lattice nominal</div>
+      <div class="ticker-item"><span class="status-dot amber"></span> LNX-11 channel watch active</div>
+      <div class="ticker-item"><span class="status-dot"></span> Joint clearance interface online</div>
+      <div class="ticker-item"><span class="status-dot"></span> All research sectors synchronized</div>
+      <div class="ticker-item"><span class="status-dot"></span> Containment lattice nominal</div>
+      <div class="ticker-item"><span class="status-dot amber"></span> LNX-11 channel watch active</div>
+      <div class="ticker-item"><span class="status-dot"></span> Joint clearance interface online</div>
+    </div>
+  </div>
+
+  <main>
+    <section class="shell" id="capabilities">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Integrated disciplines</p>
+          <h2>Core capabilities</h2>
+        </div>
+        <span class="section-index">01 — 03</span>
+      </div>
+
+      <div class="capabilities">
+        <article class="cap-card featured">
+          <span class="card-number">SYS / 001</span>
+          <h3>Containment engineering</h3>
+          <p>Adaptive chambers, resonance barriers and autonomous isolation systems built for the unknown.</p>
+        </article>
+        <article class="cap-card">
+          <span class="card-number">SYS / 002</span>
+          <h3>Acoustic analysis</h3>
+          <p>Signature extraction across impossible frequencies, delayed transmissions and predictive audio.</p>
+        </article>
+        <article class="cap-card">
+          <span class="card-number">SYS / 003</span>
+          <h3>Field instrumentation</h3>
+          <p>Resilient sensors and secure telemetry systems for rapidly changing event environments.</p>
+        </article>
+        <article class="cap-card featured">
+          <span class="card-number">SYS / 004</span>
+          <h3>Joint response architecture</h3>
+          <p>A shared operational language for SIA command, LNX engineers and containment teams.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="shell">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Operations interface</p>
+          <h2>Partner protocols</h2>
+        </div>
+        <span class="section-index">02 — 03</span>
+      </div>
+
+      <div class="mission-grid">
+        <div class="console">
+          <div class="console-bar">
+            <span>LNX // PROTOCOL MATRIX</span>
+            <div class="console-lights" aria-hidden="true"><i></i><i></i><i></i></div>
+          </div>
+          <div class="tabs">
+            <div class="tab-list" role="tablist" aria-label="Partner protocols">
+              <button class="tab-button active" role="tab" aria-selected="true" data-tab="isolate">Isolate</button>
+              <button class="tab-button" role="tab" aria-selected="false" data-tab="measure">Measure</button>
+              <button class="tab-button" role="tab" aria-selected="false" data-tab="contain">Contain</button>
+            </div>
+            <div class="tab-content">
+              <div class="tab-panel active" id="isolate" role="tabpanel">
+                <code>01 / THREAT SEPARATION</code>
+                <h3>Establish the perimeter.</h3>
+                <p>Deploy adaptive barriers and sever uncontrolled influence paths before active examination begins.</p>
+                <div class="readout">
+                  <div>RISK INDEX<strong>04.2</strong></div>
+                  <div>ZONES<strong>06</strong></div>
+                  <div>STATE<strong>SEALED</strong></div>
+                </div>
+              </div>
+              <div class="tab-panel" id="measure" role="tabpanel">
+                <code>02 / DATA ACQUISITION</code>
+                <h3>Define the signal.</h3>
+                <p>Capture stable baselines across acoustic, electromagnetic and anomalous environmental channels.</p>
+                <div class="readout">
+                  <div>CHANNELS<strong>128</strong></div>
+                  <div>DRIFT<strong>0.03%</strong></div>
+                  <div>STATE<strong>LIVE</strong></div>
+                </div>
+              </div>
+              <div class="tab-panel" id="contain" role="tabpanel">
+                <code>03 / LONG-TERM CONTROL</code>
+                <h3>Secure the outcome.</h3>
+                <p>Synchronize containment thresholds, maintenance windows and escalation controls for persistent stability.</p>
+                <div class="readout">
+                  <div>Uptime<strong>99.97</strong></div>
+                  <div>Cycles<strong>2048</strong></div>
+                  <div>STATE<strong>LOCKED</strong></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="brief">
+          <div>
+            <p class="eyebrow">Joint directive</p>
+            <h3>Built for the cases that have no precedent.</h3>
+            <p>LNX and SIA operate where conventional safeguards end: converting unfamiliar phenomena into measurable, manageable systems.</p>
+          </div>
+          <div class="brief-meta">
+            <span>CLASSIFIED PARTNER</span>
+            <span>FIC / ROLEPLAY</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="shell" id="archive">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Recorded operations</p>
+          <h2>Field archive</h2>
+        </div>
+        <span class="section-index">03 — 03</span>
+      </div>
+
+      <div class="archive-strip">
+        <a class="archive-card" href="report-sia-lnx-011.html">
+          <div>
+            <small>SIA-LNX-011 / CONTAINMENT</small>
+            <h3>Operation Containment Echo</h3>
+            <p>Predictive acoustic transmissions traced to a damaged monitoring array.</p>
+          </div>
+          <div class="archive-link"><span>OPEN REPORT</span><span>↗</span></div>
+        </a>
+        <a class="archive-card" href="reports.html">
+          <div>
+            <small>LNX / ENGINEERING INDEX</small>
+            <h3>Partner case series</h3>
+            <p>Browse joint operations, containment reviews and fictional field reports.</p>
+          </div>
+          <div class="archive-link"><span>VIEW ARCHIVE</span><span>→</span></div>
+        </a>
+        <a class="archive-card" href="dashboard.html">
+          <div>
+            <small>SIA / OPERATIONS</small>
+            <h3>Agency dashboard</h3>
+            <p>Access authorized SIA systems and continuing operational information.</p>
+          </div>
+          <div class="archive-link"><span>ENTER SYSTEM</span><span>→</span></div>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner shell">
+      <span>© 2026 Snikz Intelligence Agency · Fictional roleplay universe</span>
+      <a href="reports.html">Intelligence archive →</a>
+    </div>
+  </footer>
+
+  <script>
+    const tabButtons = document.querySelectorAll(".tab-button");
+    const tabPanels = document.querySelectorAll(".tab-panel");
+
+    tabButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        tabButtons.forEach((item) => {
+          item.classList.remove("active");
+          item.setAttribute("aria-selected", "false");
+        });
+        tabPanels.forEach((panel) => panel.classList.remove("active"));
+
+        button.classList.add("active");
+        button.setAttribute("aria-selected", "true");
+        document.getElementById(button.dataset.tab)?.classList.add("active");
+      });
+    });
+  </script>
+</body>
+</html>
