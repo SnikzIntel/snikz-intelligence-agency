@@ -30,6 +30,7 @@ const pages = [
     ["reports.html", "Reports"],
     ["lnx.html", "LNX Industries"],
     ["dashboard.html", "Dashboard"],
+    ["agent-chat.html", "Agent Chat"],
     ["profile.html", "My Profile"],
     ["training.html", "Training"],
     ["admin.html", "Administration"]
